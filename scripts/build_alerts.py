@@ -356,11 +356,13 @@ def main():
         if cur is None or entry["level"] < cur["level"]:
             entries[key] = entry
 
+    kev_in_window = set()
     for v in kev.values():
         added = parse_date(v.get("dateAdded"))
         if not added or added < cutoff:
             continue
         cve_id = v["cveID"]
+        kev_in_window.add(cve_id)
         put_if_absent(cve_id, {
             "id": cve_id,
             "cve": cve_id,
@@ -389,7 +391,7 @@ def main():
         })
 
     for cve_id, c in nvd_vulns.items():
-        if cve_id in kev:
+        if cve_id in kev_in_window:
             continue
         descs = c.get("descriptions") or []
         desc = next((d.get("value", "") for d in descs if d.get("lang") == "en"), "")
@@ -425,7 +427,7 @@ def main():
     for a in ghsa:
         cve = a.get("cve_id") or ""
         key = cve or a.get("ghsa_id")
-        if not key or (cve and cve in kev) or key in entries:
+        if not key or (cve and cve in kev_in_window) or key in entries:
             continue
         score, vector = ghsa_metric(a)
         text = f"{a.get('summary') or ''} {a.get('description') or ''}"
