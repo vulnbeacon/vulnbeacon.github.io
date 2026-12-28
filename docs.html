@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#060a13" />
+<title>Documentation — VulnBeacon</title>
+<meta name="description" content="How to use the VulnBeacon dashboard, set up alerts, read the alerts.json data feed and run your own deployment." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<canvas id="neonBg" aria-hidden="true"></canvas>
+
+<div class="shell">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="VulnBeacon home">
+      <span class="brand-logo"><img src="icon.svg" alt="" /></span>
+      <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="siteNav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="methodology.html">Methodology</a>
+      <a href="docs.html" aria-current="page">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="header-cta">
+      <a class="btn primary sm" href="dashboard.html">Open live dashboard</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <span class="eyebrow">Documentation</span>
+    <h1>Docs</h1>
+    <p class="lead">Everything you need to use VulnBeacon, set up alerts, consume the data feed, or deploy your own branded copy.</p>
+    <div class="toc" aria-label="On this page">
+      <a href="#start">Quick start</a>
+      <a href="#dashboard">Using the dashboard</a>
+      <a href="#alerts">Alert setup</a>
+      <a href="#feed">Data feed</a>
+      <a href="#automation">Automation</a>
+      <a href="#self-host">Self-hosting</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </div>
+
+  <div class="wrap prose">
+    <h2 id="start">Quick start</h2>
+    <ol>
+      <li>Open the <a href="dashboard.html">live dashboard</a>.</li>
+      <li>Read the four summary cards: P1 Exploited, P2 Critical, P3 High risk and new CISA KEV entries in the last 7 days.</li>
+      <li>Select any alert card to expand the analyst view: risk signals, summary, affected products, remediation and references.</li>
+      <li>Tap <b>Enable alerts</b> for browser notifications, and join <a href="https://t.me/+zHl-8EAw_MtlNTM9" target="_blank" rel="noopener noreferrer">Telegram alerts</a> for notifications when the browser is closed.</li>
+    </ol>
+
+    <h2 id="dashboard">Using the dashboard</h2>
+    <h3>Search and filters</h3>
+    <ul>
+      <li><b>Search</b> looks in the CVE ID, GHSA ID, title, source, affected products, summary and risk signals. Text search starts after a short pause and ignores upper/lower case.</li>
+      <li><b>Priority chips</b> filter by All, P1, P2 or P3. The count in each chip shows how many alerts are in that priority.</li>
+      <li><b>Source</b> filters by CISA KEV, NVD or GitHub Advisories.</li>
+      <li><b>Quick filters</b> narrow to In CISA KEV, Ransomware use, CVSS ≥ 9.0 or EPSS ≥ 50%. Multiple quick filters combine with AND.</li>
+      <li><b>Sort</b> by priority (default), newest first, highest CVSS or highest EPSS.</li>
+      <li><b>Clear filters</b> resets all filters and the search box at once.</li>
+    </ul>
+    <h3>Export to CSV</h3>
+    <p>Select <b>Export CSV</b> to download the alerts that match the current filters. The file includes priority, CVE, source, title, severity, CVSS, EPSS, KEV and ransomware flags, published date, affected products, remediation, references and summary. The export uses UTF-8 with a byte order mark so it opens correctly in Excel.</p>
+    <h3>Deep links</h3>
+    <ul>
+      <li><code>dashboard.html?level=1</code> opens the dashboard with the P1 filter applied.</li>
+      <li><code>dashboard.html?cve=CVE-2026-152654</code> finds that CVE, expands it and scrolls to it. It works only if the CVE is in the current 7-day window.</li>
+    </ul>
+    <h3>Brightness control</h3>
+    <p>The brightness slider changes the page brightness from 60% to 140% for comfortable viewing. Your choice is saved in this browser.</p>
+    <h3>Install as an app</h3>
+    <p>The dashboard has a web app manifest. On Android Chrome use <b>Add to Home screen</b>; on desktop Chrome or Edge use the install icon in the address bar. It opens in its own window like an app.</p>
+
+    <h2 id="alerts">Alert setup</h2>
+    <h3>Browser notifications</h3>
+    <ol>
+      <li>Open the dashboard and select <b>Enable alerts</b> (or <b>Turn on</b> in the banner).</li>
+      <li>Allow notifications when the browser asks.</li>
+      <li>Keep the dashboard open in a tab, or install it to your home screen, to receive notifications.</li>
+    </ol>
+    <p>The dashboard checks for new data every 2 minutes. A notification fires for each new P1 or P2 CVE, up to five per refresh, plus a summary if there are more. Your browser must support notifications and the page must be served over HTTPS. Alerts are sent from the open page, so they stop if the tab is fully closed.</p>
+    <div class="callout" style="margin-bottom:16px"><b>Note:</b> Notifications are per browser and per device. Enabling alerts on your laptop does not enable them on your phone. On Android, install the dashboard to your home screen or keep it open in a tab, and allow notifications in browser settings.</div>
+    <h3>Telegram alerts for closed browsers</h3>
+    <p>Join the <a href="https://t.me/+zHl-8EAw_MtlNTM9" target="_blank" rel="noopener noreferrer">VulnBeacon Telegram channel</a>. The companion VulnBeacon bot posts new alerts there, so your phone still gets notified when no browser tab is open. The invite link is also in the dashboard banner and the site footer.</p>
+
+    <h2 id="feed">Data feed</h2>
+    <p>The dashboard reads a single static JSON file at <a href="data/alerts.json"><code>data/alerts.json</code></a>. You can read the same file from your own scripts, a SIEM, a ticketing tool or a status page.</p>
+    <pre><code>{
+  "generatedAt": "2026-12-28T21:13:31.000Z",
+  "days": 7,
+  "stats": { "kevTotal": 1870, "kevThisWeek": 9, "p1": 9, "p2": 31, "p3": 94, "critical": 31 },
+  "errors": [],
+  "alerts": [
+    {
+      "id": "CVE-2026-152654",
+      "cve": "CVE-2026-152654",
+      "level": 1,
+      "source": "CISA KEV",
+      "title": "SonicWall SMA1000 Appliances Authentication Bypass Vulnerability",
+      "severity": "ACTIVELY EXPLOITED",
+      "score": 0,
+      "epss": 0.01991,
+      "published": "2026-12-28T00:00:00.000Z",
+      "products": ["SonicWall SMA1000 Appliances"],
+      "summary": "…",
+      "action": "…",
+      "reasons": ["Actively exploited in the wild"],
+      "links": [{ "label": "NVD Details", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-152654" }],
+      "kev": true,
+      "ransomware": false
+    }
+  ]
+}</code></pre>
+    <div class="table-wrap" style="margin-bottom:18px">
+      <table class="data">
+        <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>generatedAt</td><td>ISO 8601 UTC</td><td>Time the data file last changed. It updates when the alert set or statistics change, not on every scheduled check.</td></tr>
+          <tr><td>days</td><td>number</td><td>Rolling window in days (default 7).</td></tr>
+          <tr><td>stats.p1 / p2 / p3</td><td>number</td><td>Count of alerts per priority in this file.</td></tr>
+          <tr><td>stats.kevThisWeek</td><td>number</td><td>KEV entries added in the last 7 days.</td></tr>
+          <tr><td>stats.kevTotal</td><td>number</td><td>Total entries in the CISA KEV catalog at build time.</td></tr>
+          <tr><td>errors</td><td>string[]</td><td>Upstream source warnings from the build run; empty when all sources responded.</td></tr>
+          <tr><td>alerts[].id</td><td>string</td><td>CVE ID, or GHSA ID when no CVE is assigned.</td></tr>
+          <tr><td>alerts[].level</td><td>1 | 2 | 3</td><td>Priority: 1 = exploited, 2 = critical, 3 = high risk.</td></tr>
+          <tr><td>alerts[].source</td><td>string</td><td>CISA KEV, NVD or GitHub Advisories — the primary source used for the entry.</td></tr>
+          <tr><td>alerts[].score</td><td>number</td><td>CVSS base score from the source. 0 means no score was published for that entry.</td></tr>
+          <tr><td>alerts[].epss</td><td>number</td><td>EPSS probability (0–1) for the next 30 days. 0 means not available yet.</td></tr>
+          <tr><td>alerts[].published</td><td>ISO 8601 UTC</td><td>Source publication date or KEV dateAdded.</td></tr>
+          <tr><td>alerts[].products</td><td>string[]</td><td>Affected products and version ranges, where the source provides them.</td></tr>
+          <tr><td>alerts[].reasons</td><td>string[]</td><td>Risk signals such as "Remote Code Execution", EPSS threshold labels and CWE IDs.</td></tr>
+          <tr><td>alerts[].links</td><td>object[]</td><td>Reference links with a short label.</td></tr>
+          <tr><td>alerts[].kev / ransomware</td><td>boolean</td><td>Whether the CVE is a new KEV entry / listed for known ransomware use.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The alert array is sorted by priority, with KEV entries first inside P1, then by publication date (newest first). The file is plain static JSON and is safe to poll; use a cache-busting query string or <code>cache: "no-store"</code> in <code>fetch()</code> to always get the latest copy.</p>
+
+    <h2 id="automation">Automation</h2>
+    <ul>
+      <li><b>Build script:</b> <code>scripts/build_alerts.py</code> uses only the Python standard library. It fetches CISA KEV, NVD, GitHub Advisories and EPSS, normalizes and filters the records, and writes <code>data/alerts.json</code>.</li>
+      <li><b>Schedule:</b> <code>.github/workflows/update-data.yml</code> runs every 15 minutes, on every push and from manual dispatch in the Actions tab.</li>
+      <li><b>Commit only on change:</b> the workflow stages <code>data/alerts.json</code> and commits only when content changed, so the repository does not fill with empty commits.</li>
+      <li><b>Manual run:</b> open the repository's <b>Actions</b> tab → <b>Update CVE dashboard data</b> → <b>Run workflow</b>.</li>
+      <li><b>Local run:</b> <code>python3 scripts/build_alerts.py</code> from the repository root.</li>
+    </ul>
+    <h3>Optional configuration</h3>
+    <div class="table-wrap" style="margin-bottom:16px">
+      <table class="data">
+        <thead><tr><th>Variable</th><th>Default</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>NVD_API_KEY</code></td><td>empty</td><td>NVD API key. Raises NVD rate limits and avoids waits. Set as a repository secret.</td></tr>
+          <tr><td><code>GH_TOKEN</code></td><td>empty</td><td>GitHub token for the Advisories API. Raises rate limits. The workflow uses the built-in token.</td></tr>
+          <tr><td><code>DASHBOARD_DAYS</code></td><td>7</td><td>Length of the rolling window in days.</td></tr>
+          <tr><td><code>OUT_FILE</code></td><td>data/alerts.json</td><td>Output path for the generated file.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="self-host">Self-hosting and white-label</h2>
+    <ol>
+      <li>Create a public repository (or a private repository with GitHub Pro/Team) and copy the site files: all HTML pages, <code>assets/</code>, <code>scripts/</code>, <code>data/</code>, <code>.github/workflows/</code>, <code>sw.js</code>, <code>manifest.webmanifest</code> and <code>icon.svg</code>.</li>
+      <li>In the repository settings, open <b>Pages</b> and publish from the <code>main</code> branch, root folder.</li>
+      <li>In <b>Settings → Actions → General</b>, allow the workflow to read and write repository contents so it can commit <code>data/alerts.json</code>.</li>
+      <li>Run the workflow once from the Actions tab. After it finishes, open your Pages URL.</li>
+      <li>To brand the site, edit the text, logo (<code>icon.svg</code>), colours (top of <code>assets/site.css</code>) and the contact links in the HTML pages. To rename the product, replace "VulnBeacon" in the pages and <code>manifest.webmanifest</code>.</li>
+      <li>For a short root URL such as <code>name.github.io</code>, name the repository <code>name.github.io</code>. For your own domain, add it in the Pages settings and configure DNS.</li>
+    </ol>
+    <div class="callout"><b>Need it done for you?</b> Branding, custom domain, extra pages and custom integrations are available as paid work. See <a href="pricing.html">Pricing</a> or <a href="contact.html">contact Suresh</a>.</div>
+
+    <h2 id="faq">FAQ</h2>
+    <h3>Why does a KEV alert show no CVSS score?</h3>
+    <p>KEV records do not include a CVSS score. VulnBeacon shows CVSS only when the source provides one, so you never see a made-up number. EPSS is added for KEV CVEs when available, and the "Actively exploited" status is the primary signal.</p>
+    <h3>Why is a CVE I know missing?</h3>
+    <p>The dashboard shows a rolling 7-day window of newly published or newly cataloged vulnerabilities, with low and medium severity removed. Older CVEs and low/medium findings are not listed. Use the search box to check the exact CVE ID or product name.</p>
+    <h3>Why do I see two entries for the same product?</h3>
+    <p>Different CVEs can affect the same product. VulnBeacon removes duplicates of the same CVE, not separate vulnerabilities in the same product.</p>
+    <h3>The dashboard shows a feed warning. Is the data wrong?</h3>
+    <p>No. A warning means one upstream source did not respond during that build. The other sources were processed normally. Check the <a href="status.html">Status page</a> and the <code>errors</code> field in <code>data/alerts.json</code> for details.</p>
+    <h3>Can I use this for my clients?</h3>
+    <p>Yes. The public site can be shared with clients, and branded or custom deployments are available. See <a href="pricing.html">Pricing</a> for the plans and <a href="terms.html">Terms</a> for the conditions.</p>
+    <h3>Where do I report a problem or request a feature?</h3>
+    <p>Use the <a href="contact.html">contact page</a>. For security issues in the site itself, follow the <a href="security.html">security policy</a>.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">
+        <span class="brand-logo"><img src="icon.svg" alt="" /></span>
+        <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
+      </a>
+      <p>Live vulnerability intelligence that helps teams act on exploited and critical CVEs first.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="dashboard.html">Live dashboard</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="status.html">Status</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="docs.html">Documentation</a>
+        <a href="docs.html#feed">Data feed</a>
+        <a href="docs.html#alerts">Alert setup</a>
+        <a href="data/alerts.json">alerts.json</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="contact.html">Contact</a>
+        <a href="https://www.linkedin.com/in/suresh0mahto" target="_blank" rel="noopener noreferrer">LinkedIn · Suresh Mahto</a>
+        <a href="https://t.me/+zHl-8EAw_MtlNTM9" target="_blank" rel="noopener noreferrer">Telegram alerts</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html#cookies">Cookies</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span data-year>2026</span> VulnBeacon · Built by Suresh Mahto</span>
+    <span>Data: CISA KEV · NVD · GitHub Advisories · EPSS (FIRST). Not affiliated with CISA, NIST, GitHub or FIRST.</span>
+  </div>
+</footer>
+</div>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
