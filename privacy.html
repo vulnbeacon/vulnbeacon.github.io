@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#060a13" />
+<title>Privacy Policy — VulnBeacon</title>
+<meta name="description" content="VulnBeacon privacy policy: no accounts, no cookies, no tracking. What is stored in your browser and what third parties see." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<canvas id="neonBg" aria-hidden="true"></canvas>
+
+<div class="shell">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="VulnBeacon home">
+      <span class="brand-logo"><img src="icon.svg" alt="" /></span>
+      <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="siteNav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="methodology.html">Methodology</a>
+      <a href="docs.html">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="header-cta">
+      <a class="btn primary sm" href="dashboard.html">Open live dashboard</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <span class="eyebrow">Legal</span>
+    <h1>Privacy Policy</h1>
+    <p class="lead">VulnBeacon is a static website. It has no accounts, no sign-up, no advertising and no tracking scripts.</p>
+    <div class="toc" aria-label="On this page">
+      <a href="#data">Data we collect</a>
+      <a href="#browser">Stored in your browser</a>
+      <a href="#cookies">Cookies</a>
+      <a href="#third">Third parties</a>
+      <a href="#rights">Your choices</a>
+      <a href="#contact-privacy">Contact</a>
+    </div>
+  </div>
+
+  <div class="wrap prose">
+    <h2 id="data">1. Data we collect</h2>
+    <p>VulnBeacon does not collect, sell or share personal data. There is no login, no contact form, no newsletter and no analytics or advertising tool on this site.</p>
+    <p>The site is hosted on GitHub Pages. Like any web host, GitHub may process technical request data such as your IP address and browser user agent in its server logs to deliver the site and protect the service. That processing is governed by GitHub's privacy statement. VulnBeacon does not receive or store those logs.</p>
+
+    <h2 id="browser">2. Stored in your browser</h2>
+    <p>To remember your preferences, the dashboard saves a few small values in your browser's local storage on your own device. They are not sent to any server:</p>
+    <div class="table-wrap" style="margin-bottom:16px">
+      <table class="data">
+        <thead><tr><th>Key</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>vb_brightness</code></td><td>Remembers your brightness setting.</td></tr>
+          <tr><td><code>vb_notify_on</code></td><td>Remembers whether you turned browser alerts on or off.</td></tr>
+          <tr><td><code>vb_known_alerts_v1</code></td><td>Stores the IDs of alerts already seen, so notifications fire only for new CVEs.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>You can clear these values at any time from your browser's site data settings. Clearing them resets your preferences and alert history.</p>
+
+    <h2 id="cookies">3. Cookies</h2>
+    <p><b>VulnBeacon does not use cookies.</b> No first-party or third-party cookies are set, and no cookie banner is needed. The preferences above use local storage, not cookies, and the site does not use advertising, social media or analytics cookies.</p>
+
+    <h2 id="third">4. Third-party links and services</h2>
+    <ul>
+      <li><b>Telegram</b> — the site links to an invite-only Telegram channel. If you open it, Telegram processes your data under its own privacy policy.</li>
+      <li><b>LinkedIn</b> — the contact links open LinkedIn, which processes your data under its own privacy policy.</li>
+      <li><b>Vulnerability sources</b> — CISA KEV, NVD, GitHub Advisories and FIRST EPSS are fetched by the build workflow on the server side. Your browser requests only the generated data file from this site; it does not call those providers directly.</li>
+      <li><b>Browser notifications</b> — if you enable alerts, notifications are created locally by your browser from the open page. No push subscription or personal data is sent to VulnBeacon.</li>
+    </ul>
+
+    <h2 id="rights">5. Your choices</h2>
+    <ul>
+      <li>Do not enable browser notifications if you do not want the page to show them.</li>
+      <li>Clear your browser site data to delete locally stored preferences.</li>
+      <li>Block or allow notifications for this site in your browser settings at any time.</li>
+    </ul>
+    <p class="small dim">Because VulnBeacon does not hold personal data, there is nothing for it to export or delete on request. Data held by GitHub, Telegram or LinkedIn is handled under their policies.</p>
+
+    <h2>6. Children</h2>
+    <p>The site is intended for professional and general security awareness use and is not directed at children. VulnBeacon does not knowingly collect data from anyone.</p>
+
+    <h2>7. Changes</h2>
+    <p>This policy can be updated if the site changes. The updated version is posted on this page with a new date.</p>
+
+    <h2 id="contact-privacy">8. Contact</h2>
+    <p>Questions about privacy can be sent through the <a href="contact.html">contact page</a>.</p>
+
+    <p class="small dim" style="margin-top:24px">Last updated: January 2026.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">
+        <span class="brand-logo"><img src="icon.svg" alt="" /></span>
+        <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
+      </a>
+      <p>Live vulnerability intelligence that helps teams act on exploited and critical CVEs first.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="dashboard.html">Live dashboard</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="status.html">Status</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="docs.html">Documentation</a>
+        <a href="docs.html#feed">Data feed</a>
+        <a href="docs.html#alerts">Alert setup</a>
+        <a href="data/alerts.json">alerts.json</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="contact.html">Contact</a>
+        <a href="https://www.linkedin.com/in/suresh0mahto" target="_blank" rel="noopener noreferrer">LinkedIn · Suresh Mahto</a>
+        <a href="https://t.me/+zHl-8EAw_MtlNTM9" target="_blank" rel="noopener noreferrer">Telegram alerts</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html#cookies">Cookies</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span data-year>2026</span> VulnBeacon · Built by Suresh Mahto</span>
+    <span>Data: CISA KEV · NVD · GitHub Advisories · EPSS (FIRST). Not affiliated with CISA, NIST, GitHub or FIRST.</span>
+  </div>
+</footer>
+</div>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
