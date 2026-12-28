@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#060a13" />
+<title>Status — VulnBeacon</title>
+<meta name="description" content="Live health of VulnBeacon data: freshness, source counts and feed warnings." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<canvas id="neonBg" aria-hidden="true"></canvas>
+
+<div class="shell">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="VulnBeacon home">
+      <span class="brand-logo"><img src="icon.svg" alt="" /></span>
+      <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="siteNav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="methodology.html">Methodology</a>
+      <a href="docs.html">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="header-cta">
+      <a class="btn primary sm" href="dashboard.html">Open live dashboard</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <span class="eyebrow">Service health</span>
+    <h1>Service status</h1>
+    <p class="lead"><span id="overallPill" class="pill neutral" style="margin-right:8px;vertical-align:middle">Checking</span><span id="overallText">Reading the latest published data file to check freshness and source results.</span></p>
+    <div class="toc" aria-label="On this page">
+      <a href="#health">Data health</a>
+      <a href="#components">Components</a>
+      <a href="#notes">How to read this</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="status-grid" id="health">
+      <div class="status-tile">
+        <div class="k">Overall data status</div>
+        <div class="v" id="statOverall">…</div>
+      </div>
+      <div class="status-tile">
+        <div class="k">Since last change</div>
+        <div class="v" id="statAge">…</div>
+      </div>
+      <div class="status-tile">
+        <div class="k">Alerts in file</div>
+        <div class="v" id="statAlerts">…</div>
+      </div>
+      <div class="status-tile">
+        <div class="k">Source warnings</div>
+        <div class="v" id="statWarnings">…</div>
+      </div>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:22px" id="components">
+      <div class="card">
+        <h3 style="margin-bottom:12px">Data freshness</h3>
+        <div class="table-wrap">
+          <table class="data" style="min-width:0">
+            <tbody>
+              <tr><td>Last data change (UTC)</td><td id="rowGenerated">…</td></tr>
+              <tr><td>Last data change (your time)</td><td id="rowGeneratedLocal">…</td></tr>
+              <tr><td>Rolling window</td><td id="rowWindow">…</td></tr>
+              <tr><td>Build schedule</td><td>Every 15 minutes</td></tr>
+              <tr><td>Dashboard refresh</td><td>Every 2 minutes</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px">Alerts by priority</h3>
+        <div class="table-wrap">
+          <table class="data" style="min-width:0">
+            <tbody>
+              <tr><td><span class="pill p1">● P1 Exploited</span></td><td id="rowP1">…</td></tr>
+              <tr><td><span class="pill p2">▲ P2 Critical</span></td><td id="rowP2">…</td></tr>
+              <tr><td><span class="pill p3">◆ P3 High risk</span></td><td id="rowP3">…</td></tr>
+              <tr><td>CISA KEV entries · last 7 days</td><td id="rowKevWeek">…</td></tr>
+              <tr><td>CISA KEV catalog total</td><td id="rowKevTotal">…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px">Alerts by source</h3>
+        <div class="table-wrap">
+          <table class="data" style="min-width:0">
+            <tbody id="sourceRows">
+              <tr><td>CISA KEV</td><td>…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px">Your browser</h3>
+        <div class="table-wrap">
+          <table class="data" style="min-width:0">
+            <tbody>
+              <tr><td>Browser notifications</td><td id="rowNotifySupport">…</td></tr>
+              <tr><td>Permission</td><td id="rowNotifyPerm">…</td></tr>
+              <tr><td>Service worker</td><td id="rowSw">…</td></tr>
+              <tr><td>Alerts enabled on this device</td><td id="rowNotifyOn">…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn" id="warningBox" style="display:none;margin-top:22px"></div>
+
+    <div class="card" id="notes" style="margin-top:22px">
+      <h3 style="margin-bottom:8px">How to read this page</h3>
+      <p style="font-size:13.5px;color:var(--muted);margin:0 0 8px">This page checks the published <code>data/alerts.json</code> file from your browser. It is not an independent uptime monitor for GitHub Pages, CISA, NIST, GitHub or FIRST.</p>
+      <ul class="check-list">
+        <li><b>Operational</b> — the data file loads, the last build reported no source warnings, and the content changed within the last 24 hours.</li>
+        <li><b>Degraded</b> — the data file loads but one or more sources gave a warning on the last build, or the file has not changed for more than 24 hours.</li>
+        <li><b>Unavailable</b> — the data file could not be loaded from this browser.</li>
+      </ul>
+      <p class="small dim" style="margin-top:10px">The build only writes a new file when the alert set or statistics change. During a quiet period, a longer "since last change" time is normal. The scheduled workflow still runs every 15 minutes.</p>
+      <p class="small dim" style="margin-top:12px">Upstream sources can be unavailable while the site still serves the last good data file. Check the warning box for the exact source message. For a manual refresh, use the button on the <a href="dashboard.html">dashboard</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">
+        <span class="brand-logo"><img src="icon.svg" alt="" /></span>
+        <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
+      </a>
+      <p>Live vulnerability intelligence that helps teams act on exploited and critical CVEs first.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="dashboard.html">Live dashboard</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="status.html">Status</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="docs.html">Documentation</a>
+        <a href="docs.html#feed">Data feed</a>
+        <a href="docs.html#alerts">Alert setup</a>
+        <a href="data/alerts.json">alerts.json</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="contact.html">Contact</a>
+        <a href="https://www.linkedin.com/in/suresh0mahto" target="_blank" rel="noopener noreferrer">LinkedIn · Suresh Mahto</a>
+        <a href="https://t.me/+zHl-8EAw_MtlNTM9" target="_blank" rel="noopener noreferrer">Telegram alerts</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html#cookies">Cookies</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span data-year>2026</span> VulnBeacon · Built by Suresh Mahto</span>
+    <span>Data: CISA KEV · NVD · GitHub Advisories · EPSS (FIRST). Not affiliated with CISA, NIST, GitHub or FIRST.</span>
+  </div>
+</footer>
+</div>
+
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function setOverall(kind, text) {
+    $("overallPill").className = "pill " + (kind === "ok" ? "ok" : kind === "warn" ? "warn" : "p1");
+    $("overallPill").textContent = kind === "ok" ? "Operational" : kind === "warn" ? "Degraded" : "Unavailable";
+    $("overallPill").style.marginRight = "8px";
+    $("overallPill").style.verticalAlign = "middle";
+    $("overallText").textContent = text;
+    $("statOverall").innerHTML = kind === "ok" ? '<span class="pill ok">OK</span>' :
+      kind === "warn" ? '<span class="pill warn">Degraded</span>' : '<span class="pill p1">Down</span>';
+  }
+
+  var notifySupported = "Notification" in window;
+  $("rowNotifySupport").textContent = notifySupported ? "Supported" : "Not supported";
+  $("rowNotifyPerm").textContent = notifySupported ? Notification.permission : "n/a";
+  $("rowSw").textContent = "serviceWorker" in navigator ? "Supported" : "Not supported";
+  var on = false;
+  try { on = localStorage.getItem("vb_notify_on") === "1" && notifySupported && Notification.permission === "granted"; } catch (_) {}
+  $("rowNotifyOn").textContent = on ? "Yes" : "No";
+
+  fetch("data/alerts.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (data) {
+      var alerts = data.alerts || [];
+      var stats = data.stats || {};
+      var errors = data.errors || [];
+      var gen = data.generatedAt || "";
+      var t = Date.parse(gen);
+      var ageMin = t ? Math.max(0, Math.floor((Date.now() - t) / 60000)) : null;
+      var ageText = ageMin == null ? "unknown" :
+        ageMin < 1 ? "just now" :
+        ageMin < 60 ? ageMin + " min" :
+        ageMin < 1440 ? Math.floor(ageMin / 60) + " h " + (ageMin % 60) + " min" :
+        Math.floor(ageMin / 1440) + " days";
+
+      $("statAge").textContent = ageText;
+      $("statAlerts").textContent = alerts.length;
+      $("statWarnings").textContent = errors.length;
+      $("rowGenerated").textContent = t ? new Date(t).toISOString().replace("T", " ").slice(0, 19) : "unknown";
+      $("rowGeneratedLocal").textContent = t ? new Date(t).toLocaleString() : "unknown";
+      $("rowWindow").textContent = (data.days || 7) + " days";
+      $("rowP1").textContent = stats.p1 != null ? stats.p1 : alerts.filter(function (a) { return a.level === 1; }).length;
+      $("rowP2").textContent = stats.p2 != null ? stats.p2 : alerts.filter(function (a) { return a.level === 2; }).length;
+      $("rowP3").textContent = stats.p3 != null ? stats.p3 : alerts.filter(function (a) { return a.level === 3; }).length;
+      $("rowKevWeek").textContent = stats.kevThisWeek != null ? stats.kevThisWeek : "–";
+      $("rowKevTotal").textContent = stats.kevTotal != null ? Number(stats.kevTotal).toLocaleString() : "–";
+
+      var counts = {};
+      alerts.forEach(function (a) { counts[a.source] = (counts[a.source] || 0) + 1; });
+      var srcNames = Object.keys(counts).sort();
+      $("sourceRows").innerHTML = srcNames.length ? srcNames.map(function (s) {
+        return "<tr><td>" + esc(s) + "</td><td>" + counts[s] + "</td></tr>";
+      }).join("") : "<tr><td colspan='2'>No alerts in the current window</td></tr>";
+
+      if (errors.length) {
+        $("warningBox").style.display = "block";
+        $("warningBox").innerHTML = "<b>Last build warnings:</b><ul style='margin:8px 0 0;padding-left:18px'>" +
+          errors.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul>";
+      }
+
+      if (errors.length || ageMin == null || ageMin > 1440) {
+        setOverall("warn",
+          errors.length ? "Some sources need attention: the last build completed, but one or more sources returned a warning. Data from the other sources is still current." :
+          ageMin == null ? "The change time is missing from the data file. Please check the workflow." :
+          "No content change for more than 24 hours. The scheduled build may be paused, or the feeds may simply have no new qualifying CVEs.");
+      } else {
+        setOverall("ok",
+          "All data feeds look healthy. The latest data file loaded, the last build reported no source warnings, and the content changed recently.");
+      }
+    })
+    .catch(function (err) {
+      $("statAge").textContent = "–";
+      $("statAlerts").textContent = "–";
+      $("statWarnings").textContent = "–";
+      $("rowGenerated").textContent = "unavailable";
+      $("rowGeneratedLocal").textContent = "unavailable";
+      setOverall("down", "The browser could not read data/alerts.json (" + err.message + "). Check your connection, then try the dashboard.");
+    });
+})();
+</script>
+</body>
+</html>
