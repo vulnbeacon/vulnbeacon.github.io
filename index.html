@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#070b14" />
+<title>VulnBeacon — Live CVE Dashboard</title>
+<link rel="manifest" href="./manifest.webmanifest" />
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0d1526;
+    --panel-2: #111c33;
+    --border: #1c2a47;
+    --text: #e8eefb;
+    --muted: #8b9dbb;
+    --dim: #61718f;
+    --cyan: #38bdf8;
+    --red: #ff3b5c;
+    --orange: #ffa02e;
+    --green: #2ee6a8;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(900px 400px at 10% -10%, rgba(56,189,248,.10), transparent 60%),
+      radial-gradient(700px 400px at 100% 0%, rgba(255,59,92,.08), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: inherit; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 48px; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(7,11,20,.82);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1120px; margin: 0 auto; padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; flex: none; border-radius: 11px;
+    background: linear-gradient(145deg, #0ea5e9, #6366f1);
+    display: grid; place-items: center; font-size: 19px;
+    box-shadow: 0 0 22px rgba(56,189,248,.35);
+  }
+  .brand h1 { font-size: 17px; margin: 0; letter-spacing: .2px; white-space: nowrap; }
+  .brand span { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .live {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--green); white-space: nowrap;
+  }
+  .live i {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 0 0 rgba(46,230,168,.6); animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(46,230,168,.55); }
+    70% { box-shadow: 0 0 0 7px rgba(46,230,168,0); }
+    100% { box-shadow: 0 0 0 0 rgba(46,230,168,0); }
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--border); background: var(--panel);
+    color: var(--text); border-radius: 10px; padding: 8px 12px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: .18s; white-space: nowrap;
+  }
+  .btn:hover { border-color: #2b3f6b; background: var(--panel-2); }
+  .btn.primary { border-color: rgba(56,189,248,.5); background: rgba(56,189,248,.12); color: #bfe9ff; }
+  .btn.primary:hover { background: rgba(56,189,248,.2); }
+  .btn.on { border-color: rgba(46,230,168,.5); background: rgba(46,230,168,.12); color: #a9ffe0; }
+  .btn svg { width: 15px; height: 15px; flex: none; }
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Hero stats */
+  .hero { padding: 22px 0 6px; }
+  .hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .hero h2 { margin: 0; font-size: 22px; letter-spacing: -.3px; }
+  .hero p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+  .updated { font-size: 12px; color: var(--dim); white-space: nowrap; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stat {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 14px 12px; position: relative; overflow: hidden;
+  }
+  .stat::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent, var(--cyan));
+  }
+  .stat .label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .9px; color: var(--muted); font-weight: 700; }
+  .stat .num { font-size: 28px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .stat .sub { font-size: 11px; color: var(--dim); margin-top: 3px; }
+
+  /* Notify banner */
+  .notify-banner {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid rgba(56,189,248,.28); background: rgba(56,189,248,.07);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 13px; color: #c4e8fb;
+  }
+  .notify-banner b { color: #eaf8ff; }
+  .notify-banner .btn { margin-left: auto; }
+  .notify-banner.hidden { display: none; }
+
+  /* Toolbar */
+  .toolbar { margin: 18px 0 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .search {
+    flex: 1 1 240px; min-width: 200px; position: relative;
+  }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--dim); }
+  .search input {
+    width: 100%; padding: 10px 12px 10px 36px; border-radius: 11px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    font-size: 13.5px; outline: none; transition: .18s;
+  }
+  .search input:focus { border-color: rgba(56,189,248,.6); box-shadow: 0 0 0 3px rgba(56,189,248,.12); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+    font-size: 12.5px; font-weight: 600; padding: 8px 12px; border-radius: 999px; cursor: pointer; transition: .18s;
+  }
+  .chip:hover { color: var(--text); border-color: #2b3f6b; }
+  .chip.active { background: #e8eefb; color: #0b1220; border-color: #e8eefb; }
+  select {
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    padding: 9px 10px; border-radius: 11px; font-size: 12.5px; font-family: inherit; outline: none; cursor: pointer;
+  }
+
+  .list-head { display: flex; justify-content: space-between; align-items: center; margin: 4px 2px 10px; font-size: 12px; color: var(--dim); }
+
+  /* Alerts */
+  .list { display: grid; gap: 10px; }
+  .alert {
+    position: relative; background: linear-gradient(180deg, rgba(17,28,51,.9), rgba(13,21,38,.9));
+    border: 1px solid var(--border); border-left: 3px solid var(--lc, var(--border));
+    border-radius: var(--radius); padding: 14px 16px; cursor: pointer;
+    transition: border-color .18s, transform .18s, background .18s;
+  }
+  .alert:hover { border-color: #2b3f6b; border-left-color: var(--lc); transform: translateY(-1px); }
+  .alert.l1 { --lc: var(--red); }
+  .alert.l2 { --lc: #ff6b4a; }
+  .alert.l3 { --lc: var(--orange); }
+  .alert-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase;
+    padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  .badge.b1 { background: rgba(255,59,92,.16); color: #ff7b93; border: 1px solid rgba(255,59,92,.45); }
+  .badge.b2 { background: rgba(255,107,74,.14); color: #ff9a7d; border: 1px solid rgba(255,107,74,.4); }
+  .badge.b3 { background: rgba(255,160,46,.12); color: #ffc170; border: 1px solid rgba(255,160,46,.38); }
+  .cve-id { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; color: var(--cyan); font-weight: 700; }
+  .src { font-size: 11px; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.02); }
+  .when { margin-left: auto; font-size: 11.5px; color: var(--dim); white-space: nowrap; }
+  .alert-title { margin: 8px 0 6px; font-size: 14.5px; font-weight: 650; line-height: 1.4; color: #f2f6ff; }
+  .meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .metric {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 7px;
+    background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.06); font-size: 11.5px; color: #c3d0e6;
+  }
+  .metric b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .metric.hot b { color: #ff8a7a; }
+  .prod { font-size: 12px; color: var(--muted); margin-top: 7px; line-height: 1.45; }
+  .chev { position: absolute; right: 14px; bottom: 12px; color: var(--dim); transition: transform .2s; font-size: 12px; }
+  .alert.open .chev { transform: rotate(180deg); }
+  .details { display: none; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); cursor: default; }
+  .alert.open .details { display: block; }
+  .details h4 { margin: 0 0 5px; font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--dim); }
+  .details p { margin: 0 0 12px; font-size: 13px; line-height: 1.55; color: #c7d3e8; }
+  .details ul { margin: 0 0 12px; padding-left: 18px; font-size: 13px; line-height: 1.55; color: #c7d3e8; }
+  .details li { margin-bottom: 3px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tag { font-size: 11.5px; color: #ffd0a8; background: rgba(255,160,46,.09); border: 1px solid rgba(255,160,46,.25); padding: 3px 8px; border-radius: 7px; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .links a {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600;
+    padding: 7px 11px; border-radius: 9px; border: 1px solid rgba(56,189,248,.35);
+    background: rgba(56,189,248,.08); color: #bfe9ff; text-decoration: none;
+  }
+  .links a:hover { background: rgba(56,189,248,.18); text-decoration: none; }
+
+  .empty, .errorbox {
+    text-align: center; padding: 44px 16px; color: var(--muted); font-size: 14px;
+    border: 1px dashed var(--border); border-radius: var(--radius);
+  }
+  .errorbox { color: #ffb4b4; border-color: rgba(255,59,92,.35); background: rgba(255,59,92,.05); }
+  .skeleton { height: 108px; border-radius: var(--radius); border: 1px solid var(--border); background: linear-gradient(90deg, var(--panel) 25%, var(--panel-2) 50%, var(--panel) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  footer { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--dim); line-height: 1.7; }
+  footer b { color: var(--muted); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(80px);
+    background: #16233f; border: 1px solid #2b3f6b; color: var(--text);
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; z-index: 50;
+    opacity: 0; transition: .25s; max-width: 90vw; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .hero h2 { font-size: 19px; }
+    .brand span { display: none; }
+    .live span { display: none; }
+    .btn .txt-long { display: none; }
+    .when { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo">🛡️</div>
+      <div>
+        <h1>VulnBeacon</h1>
+        <span>Live CVE intelligence dashboard</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="live" title="Auto-refreshes every 2 minutes"><i></i><span>LIVE</span></div>
+      <button class="btn" id="refreshBtn" title="Refresh now">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        <span class="txt-long">Refresh</span>
+      </button>
+      <button class="btn primary" id="notifyBtn" title="Get phone alerts for new P1/P2 CVEs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span id="notifyBtnText">Enable alerts</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <h2>Threat overview</h2>
+        <p id="heroSub">Loading live vulnerability feeds…</p>
+      </div>
+      <div class="updated" id="updatedAt"></div>
+    </div>
+    <div class="stats">
+      <div class="stat" style="--accent: var(--red)">
+        <div class="label">🔴 P1 Exploited</div>
+        <div class="num" id="statP1">–</div>
+        <div class="sub" id="statKev">in CISA KEV catalog</div>
+      </div>
+      <div class="stat" style="--accent: #ff6b4a">
+        <div class="label">Critical</div>
+        <div class="num" id="statP2">–</div>
+        <div class="sub">CVSS 9.0+ or high EPSS</div>
+      </div>
+      <div class="stat" style="--accent: var(--orange)">
+        <div class="label">High risk</div>
+        <div class="num" id="statP3">–</div>
+        <div class="sub">CVSS 7.0–8.9</div>
+      </div>
+      <div class="stat" style="--accent: var(--green)">
+        <div class="label">KEV added · 7 days</div>
+        <div class="num" id="statKevWeek">–</div>
+        <div class="sub">new exploited bugs</div>
+      </div>
+    </div>
+
+    <div class="notify-banner hidden" id="notifyBanner">
+      <span>📱 <b>Phone alerts are off.</b> Turn them on to get a notification when a new P1/P2 CVE arrives.</span>
+      <button class="btn primary" id="notifyBannerBtn">Turn on</button>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="searchInput" placeholder="Search CVE, product, vendor, keyword…" autocomplete="off" />
+    </div>
+    <div class="chips" id="levelChips">
+      <button class="chip active" data-level="all">All</button>
+      <button class="chip" data-level="1">P1</button>
+      <button class="chip" data-level="2">P2</button>
+      <button class="chip" data-level="3">P3</button>
+    </div>
+    <select id="sourceSelect" title="Filter by source">
+      <option value="all">All sources</option>
+    </select>
+  </div>
+
+  <div class="list-head">
+    <span id="resultCount">–</span>
+    <span>Sorted by priority · click a card for details</span>
+  </div>
+
+  <div class="list" id="list">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  </div>
+
+  <div class="errorbox" id="errorBox" style="display:none"></div>
+
+  <footer>
+    <b>Sources:</b> CISA KEV · NVD API 2.0 · GitHub Security Advisories · EPSS (FIRST).<br />
+    <b>Priority:</b> P1 = actively exploited · P2 = critical (CVSS 9.0+ or EPSS ≥ 50%) · P3 = high risk (CVSS 7.0–8.9).<br />
+    <b>Updates:</b> Data refreshes automatically every 15 minutes via GitHub Actions.<br />
+    <b>Note:</b> Phone alerts fire while this page runs in the browser (keep the tab open or add it to your home screen). For alerts when the browser is fully closed, use your Telegram bot.
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const state = {
+    alerts: [],
+    generatedAt: "",
+    level: "all",
+    source: "all",
+    query: "",
+    open: new Set(),
+    loaded: false,
+    notifyOn: false,
+    lastFetch: 0,
+    swReg: null,
+  };
+
+  const KNOWN_KEY = "vb_known_alerts_v1";
+  const NOTIFY_KEY = "vb_notify_on";
+  const REFRESH_MS = 120000;
+
+  // ---------- Helpers ----------
+  function relTime(iso) {
+    const t = new Date(iso).getTime();
+    if (!t) return "";
+    const diff = Date.now() - t;
+    const m = Math.floor(diff / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return m + "m ago";
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + "h ago";
+    const d = Math.floor(h / 24);
+    if (d < 30) return d + "d ago";
+    return new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function levelInfo(level) {
+    if (level === 1) return { cls: "b1", label: "P1 · Exploited" };
+    if (level === 2) return { cls: "b2", label: "P2 · Critical" };
+    return { cls: "b3", label: "P3 · High risk" };
+  }
+
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+
+  function getKnown() {
+    try { return new Set(JSON.parse(localStorage.getItem(KNOWN_KEY) || "[]")); }
+    catch (_) { return new Set(); }
+  }
+  function saveKnown(set) {
+    try { localStorage.setItem(KNOWN_KEY, JSON.stringify([...set].slice(-3000))); } catch (_) {}
+  }
+
+  // ---------- Notifications ----------
+  async function initNotify() {
+    try {
+      if ("serviceWorker" in navigator) {
+        state.swReg = await navigator.serviceWorker.register("./sw.js");
+        await navigator.serviceWorker.ready;
+      }
+    } catch (_) {}
+
+    state.notifyOn = localStorage.getItem(NOTIFY_KEY) === "1" &&
+      ("Notification" in window) && Notification.permission === "granted";
+    updateNotifyUI();
+
+    if (!state.notifyOn && ("Notification" in window) && Notification.permission !== "denied") {
+      $("notifyBanner").classList.remove("hidden");
+    }
+  }
+
+  function updateNotifyUI() {
+    const btn = $("notifyBtn");
+    const txt = $("notifyBtnText");
+    if (state.notifyOn) {
+      btn.classList.add("on");
+      btn.classList.remove("primary");
+      txt.textContent = "Alerts ON";
+      $("notifyBanner").classList.add("hidden");
+    } else {
+      btn.classList.remove("on");
+      btn.classList.add("primary");
+      txt.textContent = "Enable alerts";
+      $("notifyBanner").classList.remove("hidden");
+    }
+  }
+
+  async function enableNotify() {
+    if (!("Notification" in window)) {
+      toast("This browser does not support notifications.");
+      return;
+    }
+    if (Notification.permission === "denied") {
+      toast("Notifications are blocked. Allow them in your browser site settings.");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") {
+      toast("Notification permission was not given.");
+      return;
+    }
+    // Seed known ids so old CVEs do not fire instantly.
+    saveKnown(new Set(state.alerts.map((a) => a.id)));
+    state.notifyOn = true;
+    localStorage.setItem(NOTIFY_KEY, "1");
+    updateNotifyUI();
+    toast("Phone alerts are on. You will get pinged for new P1/P2 CVEs.");
+    await showNotification({
+      title: "VulnBeacon alerts enabled",
+      body: "You will get a notification when a new P1 or P2 CVE arrives.",
+      tag: "vb-welcome",
+      url: "./",
+    });
+  }
+
+  function disableNotify() {
+    state.notifyOn = false;
+    localStorage.setItem(NOTIFY_KEY, "0");
+    updateNotifyUI();
+    toast("Phone alerts are off.");
+  }
+
+  async function showNotification({ title, body, tag, url }) {
+    try {
+      if (state.swReg) {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification(title, {
+          body,
+          tag,
+          icon: "./icon.svg",
+          badge: "./icon.svg",
+          data: { url: url || "./" },
+          vibrate: [120, 60, 120],
+        });
+        return;
+      }
+      const n = new Notification(title, { body, tag, icon: "./icon.svg" });
+      n.onclick = () => { window.focus(); n.close(); };
+    } catch (_) {
+      try { new Notification(title, { body, tag }); } catch (__) {}
+    }
+  }
+
+  function checkNewAlerts(alerts) {
+    const known = getKnown();
+    if (!known.size) {
+      // First run: remember everything, do not notify.
+      saveKnown(new Set(alerts.map((a) => a.id)));
+      return;
+    }
+    const fresh = alerts.filter((a) => (a.level === 1 || a.level === 2) && !known.has(a.id));
+    const added = [];
+    for (const a of alerts) {
+      if (!known.has(a.id)) { known.add(a.id); added.push(a.id); }
+    }
+    if (added.length) saveKnown(known);
+
+    if (!state.notifyOn || Notification.permission !== "granted") return;
+    const show = fresh.slice(0, 5);
+    for (const a of show) {
+      const lv = a.level === 1 ? "P1 · EXPLOITED" : "P2 · CRITICAL";
+      showNotification({
+        title: `${lv} — ${a.cve || a.id}`,
+        body: `${a.title}${a.products && a.products[0] ? "\n" + a.products[0] : ""}\nSource: ${a.source}`,
+        tag: a.id,
+        url: a.links && a.links[0] ? a.links[0].url : "./",
+      });
+    }
+    if (fresh.length > show.length) {
+      showNotification({
+        title: `+${fresh.length - show.length} more new critical CVEs`,
+        body: "Open the VulnBeacon dashboard to review them.",
+        tag: "vb-more",
+        url: "./",
+      });
+    }
+  }
+
+  // ---------- Data ----------
+  async function load(manual) {
+    const refreshBtn = $("refreshBtn");
+    if (manual) refreshBtn.querySelector("svg").classList.add("spin");
+    try {
+      const res = await fetch(`data/alerts.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Server returned " + res.status);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+
+      state.alerts = data.alerts || [];
+      state.generatedAt = data.generatedAt || "";
+      state.lastFetch = Date.now();
+      state.loaded = true;
+      $("errorBox").style.display = "none";
+
+      $("statP1").textContent = data.stats.p1;
+      $("statP2").textContent = data.stats.p2;
+      $("statP3").textContent = data.stats.p3;
+      $("statKevWeek").textContent = data.stats.kevThisWeek;
+      $("statKev").textContent = data.stats.kevTotal.toLocaleString() + " in CISA KEV catalog";
+      $("heroSub").textContent = `${state.alerts.length} qualifying CVE alerts in the last 7 days. Medium and low severity are filtered out.`;
+      updateUpdatedLabel();
+
+      if (data.errors && data.errors.length) {
+        console.warn("Feed warnings:", data.errors);
+      }
+
+      buildSourceOptions();
+      checkNewAlerts(state.alerts);
+      render();
+      if (manual) toast("Dashboard refreshed.");
+    } catch (err) {
+      if (!state.loaded) {
+        $("list").innerHTML = "";
+        const box = $("errorBox");
+        box.style.display = "block";
+        box.textContent = "Could not load CVE feeds: " + err.message + ". Please try Refresh.";
+      } else if (manual) {
+        toast("Refresh failed: " + err.message);
+      }
+    } finally {
+      refreshBtn.querySelector("svg").classList.remove("spin");
+    }
+  }
+
+  function updateUpdatedLabel() {
+    if (!state.generatedAt) return;
+    const t = Date.parse(state.generatedAt) || Date.now();
+    const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+    let txt = "Updated just now";
+    if (s >= 3600) txt = `Updated ${Math.floor(s / 3600)}h ago`;
+    else if (s >= 60) txt = `Updated ${Math.floor(s / 60)}m ago`;
+    $("updatedAt").textContent = txt;
+  }
+
+  function buildSourceOptions() {
+    const sel = $("sourceSelect");
+    const cur = sel.value;
+    const sources = [...new Set(state.alerts.map((a) => a.source))].sort();
+    sel.innerHTML = '<option value="all">All sources</option>' +
+      sources.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+    sel.value = sources.includes(cur) ? cur : "all";
+    state.source = sel.value;
+  }
+
+  // ---------- Render ----------
+  function filtered() {
+    const q = state.query.trim().toLowerCase();
+    return state.alerts.filter((a) => {
+      if (state.level !== "all" && String(a.level) !== state.level) return false;
+      if (state.source !== "all" && a.source !== state.source) return false;
+      if (q) {
+        const hay = `${a.cve || ""} ${a.id} ${a.title} ${a.source} ${(a.products || []).join(" ")} ${a.summary || ""} ${(a.reasons || []).join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function render() {
+    const items = filtered();
+    $("resultCount").textContent = `Showing ${items.length} of ${state.alerts.length} alerts`;
+    const list = $("list");
+    if (!items.length) {
+      list.innerHTML = '<div class="empty">No alerts match these filters.</div>';
+      return;
+    }
+    list.innerHTML = items.map((a) => {
+      const lv = levelInfo(a.level);
+      const isOpen = state.open.has(a.id);
+      const products = (a.products || []).filter(Boolean);
+      const metrics = [];
+      if (a.score > 0) metrics.push(`<span class="metric">CVSS <b>${a.score.toFixed(1)}</b></span>`);
+      if (a.epss > 0) metrics.push(`<span class="metric ${a.epss >= 0.3 ? "hot" : ""}">EPSS <b>${(a.epss * 100).toFixed(1)}%</b></span>`);
+      if (a.kev) metrics.push(`<span class="metric hot">★ In KEV</span>`);
+      if (a.ransomware) metrics.push(`<span class="metric hot">Ransomware</span>`);
+
+      const reasons = (a.reasons || []).filter(Boolean);
+      const links = (a.links || []).filter((l) => l && l.url);
+
+      return `
+      <article class="alert l${a.level}${isOpen ? " open" : ""}" data-id="${esc(a.id)}">
+        <div class="alert-top">
+          <span class="badge ${lv.cls}">${a.level === 1 ? "🔴" : a.level === 2 ? "⛔" : "⚠️"} ${lv.label}</span>
+          <span class="cve-id">${esc(a.cve || a.id)}</span>
+          <span class="src">${esc(a.source)}</span>
+          <span class="when">${esc(relTime(a.published))}</span>
+        </div>
+        <div class="alert-title">${esc(a.title)}</div>
+        <div class="meta-row">
+          ${metrics.join("")}
+          ${a.severity ? `<span class="metric">${esc(a.severity)}</span>` : ""}
+        </div>
+        ${products.length ? `<div class="prod">📦 ${esc(products.slice(0, 2).join(" · "))}${products.length > 2 ? ` +${products.length - 2}` : ""}</div>` : ""}
+        <span class="chev">▼</span>
+        <div class="details">
+          ${reasons.length ? `<h4>Risk signals</h4><div class="tags">${reasons.map((r) => `<span class="tag">${esc(r)}</span>`).join("")}</div>` : ""}
+          ${a.summary ? `<h4>Summary</h4><p>${esc(a.summary)}</p>` : ""}
+          ${products.length ? `<h4>Affected products</h4><ul>${products.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+          ${a.action ? `<h4>Patch / remediation</h4><p>${esc(a.action)}</p>` : ""}
+          ${links.length ? `<h4>References</h4><div class="links">${links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join("")}</div>` : ""}
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  // ---------- Events ----------
+  $("list").addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    const card = e.target.closest(".alert");
+    if (!card) return;
+    const id = card.getAttribute("data-id");
+    if (!id) return;
+    if (state.open.has(id)) state.open.delete(id); else state.open.add(id);
+    card.classList.toggle("open");
+  });
+
+  let searchTimer;
+  $("searchInput").addEventListener("input", (e) => {
+    clearTimeout(searchTimer);
+    const v = e.target.value;
+    searchTimer = setTimeout(() => { state.query = v; render(); }, 140);
+  });
+
+  $("levelChips").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    $("levelChips").querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.level = chip.getAttribute("data-level");
+    render();
+  });
+
+  $("sourceSelect").addEventListener("change", (e) => { state.source = e.target.value; render(); });
+
+  $("refreshBtn").addEventListener("click", () => load(true));
+
+  $("notifyBtn").addEventListener("click", () => {
+    if (state.notifyOn) disableNotify(); else enableNotify();
+  });
+  $("notifyBannerBtn").addEventListener("click", enableNotify);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state.loaded && Date.now() - state.lastFetch > REFRESH_MS) load(false);
+  });
+
+  // ---------- Boot ----------
+  initNotify();
+  load(false);
+  setInterval(() => { if (!document.hidden) load(false); }, REFRESH_MS);
+  setInterval(updateUpdatedLabel, 30000);
+})();
+</script>
+</body>
+</html>
