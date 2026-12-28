@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#060a13" />
+<title>Methodology — VulnBeacon</title>
+<meta name="description" content="How VulnBeacon collects, deduplicates and prioritizes vulnerabilities from CISA KEV, NVD, GitHub Advisories and FIRST EPSS." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<canvas id="neonBg" aria-hidden="true"></canvas>
+
+<div class="shell">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="VulnBeacon home">
+      <span class="brand-logo"><img src="icon.svg" alt="" /></span>
+      <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="siteNav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="methodology.html" aria-current="page">Methodology</a>
+      <a href="docs.html">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="header-cta">
+      <a class="btn primary sm" href="dashboard.html">Open live dashboard</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <span class="eyebrow">Prioritization &amp; data model</span>
+    <h1>Methodology</h1>
+    <p class="lead">VulnBeacon uses a transparent, rules-based model to separate the vulnerabilities that need action now from the long tail. Every priority has a clear definition and a named data source.</p>
+    <div class="toc" aria-label="On this page">
+      <a href="#scope">Scope</a>
+      <a href="#sources">Sources</a>
+      <a href="#priority">Priority model</a>
+      <a href="#dedupe">Deduplication</a>
+      <a href="#workflow">Analyst workflow</a>
+      <a href="#freshness">Freshness</a>
+      <a href="#limitations">Limitations</a>
+    </div>
+  </div>
+
+  <div class="wrap prose">
+    <h2 id="scope">1. Scope</h2>
+    <p>VulnBeacon focuses on a rolling <b>7-day window</b> of newly published or newly cataloged vulnerabilities. For each source, the date used for the window is:</p>
+    <ul>
+      <li><b>CISA KEV</b> — the date the CVE was added to the Known Exploited Vulnerabilities catalog (<code>dateAdded</code>).</li>
+      <li><b>NVD</b> — the CVE published date (<code>published</code>).</li>
+      <li><b>GitHub Security Advisories</b> — the advisory published date (<code>published_at</code>). Withdrawn advisories are excluded.</li>
+    </ul>
+    <p>Out of scope by design:</p>
+    <ul>
+      <li>Low and medium severity findings. NVD and GitHub advisories rated <code>LOW</code>, <code>MEDIUM</code> or <code>MODERATE</code> are removed before publication.</li>
+      <li>Purely local attacks: NVD entries with an attack vector of <code>Physical</code> and EPSS below 30% are removed, because they cannot be exploited remotely at scale.</li>
+      <li>Vulnerabilities older than the window, unless a source re-adds them within it (for example a new KEV entry).</li>
+    </ul>
+
+    <h2 id="sources">2. Sources</h2>
+    <div class="table-wrap" style="margin-bottom:18px">
+      <table class="data">
+        <thead>
+          <tr><th>Source</th><th>What it contributes</th><th>Used for</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>CISA KEV catalog</td>
+            <td>Confirmed exploitation in the wild, ransomware campaign use, required action and CISA remediation due date.</td>
+            <td>P1 alerts; KEV flag; ransomware flag; remediation text.</td>
+          </tr>
+          <tr>
+            <td>NVD API 2.0</td>
+            <td>CVSS base score and severity (v4.0, v3.1 or v3.0), description, CWE weakness classes, CPE configurations with version ranges, vendor advisory references.</td>
+            <td>P2 and P3 scoring; affected products; patch hints; risk signals.</td>
+          </tr>
+          <tr>
+            <td>GitHub Security Advisories</td>
+            <td>Reviewed open-source ecosystem advisories (critical and high), CVSS score, affected packages and first patched versions.</td>
+            <td>P2 and P3 alerts for software supply chain exposure.</td>
+          </tr>
+          <tr>
+            <td>FIRST EPSS</td>
+            <td>Estimated probability (0–1) that a CVE will be exploited in the wild within the next 30 days.</td>
+            <td>EPSS score; escalation of P3 to P2 when EPSS ≥ 50%; risk signal labels.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small dim">CISA KEV and NVD are US government services. GitHub Security Advisories is operated by GitHub. EPSS is operated by FIRST. VulnBeacon is independent and not affiliated with or endorsed by these organisations.</p>
+
+    <h2 id="priority">3. Priority model</h2>
+    <p>The model answers one question: <b>how fast does this need attention?</b> Priorities are ordered P1, then P2, then P3.</p>
+
+    <div class="level-row" style="border-top:1px solid var(--border);padding-top:20px">
+      <div>
+        <span class="pill p1">● P1 · Exploited</span>
+        <div class="level-tags"><span class="pill neutral">Act now</span></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:6px">Exploited in the wild</h3>
+        <p class="muted" style="font-size:14px;margin:0">The CVE was added to the CISA KEV catalog within the last 7 days. This is the strongest publicly available signal that exploitation is real and active. The alert includes CISA's required action and remediation due date, and is flagged when CISA lists known ransomware campaign use.</p>
+      </div>
+    </div>
+
+    <div class="level-row">
+      <div>
+        <span class="pill p2">▲ P2 · Critical</span>
+        <div class="level-tags"><span class="pill neutral">24–48 hours</span></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:6px">Critical severity or very likely exploitation</h3>
+        <p class="muted" style="font-size:14px;margin:0">Any of the following: severity <code>CRITICAL</code>, CVSS base score 9.0 or higher, or an EPSS score of 50% or more. A P3 alert is also promoted to P2 when its EPSS reaches 50%. This level catches pre-KEV vulnerabilities with severe technical impact.</p>
+      </div>
+    </div>
+
+    <div class="level-row">
+      <div>
+        <span class="pill p3">◆ P3 · High risk</span>
+        <div class="level-tags"><span class="pill neutral">Plan &amp; track</span></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:6px">High severity with risk signals</h3>
+        <p class="muted" style="font-size:14px;margin:0">Severity <code>HIGH</code> or <code>IMPORTANT</code>, or CVSS base score 7.0–8.9, after the exclusions in section 1. Each alert lists the matching risk signals (for example Remote Code Execution, Authentication Bypass, SQL Injection, SSRF, Deserialization, Path Traversal, Memory Corruption, XXE) and CWE weakness classes.</p>
+      </div>
+    </div>
+
+    <div class="callout" style="margin:22px 0">
+      <b>How to read the scores:</b> CVSS explains technical severity, EPSS estimates exploitation likelihood, and KEV confirms exploitation. VulnBeacon puts all three next to each other so you can justify a decision with evidence, not just a score.
+    </div>
+
+    <h2 id="dedupe">4. Deduplication</h2>
+    <p>The same CVE can appear in multiple sources. VulnBeacon creates one alert per CVE and keeps the highest priority:</p>
+    <ol>
+      <li>A CVE with a KEV entry in the current window is kept as the P1 entry. The matching NVD or GitHub record is not added separately.</li>
+      <li>Otherwise the NVD record is used if present. If only a GitHub advisory exists, it is keyed by CVE ID, or by GHSA ID when there is no CVE.</li>
+      <li>EPSS is looked up once per CVE ID and added to the final entry, including KEV entries.</li>
+      <li>If two sources give the same CVE the same priority, the first processed source wins (KEV, then NVD, then GitHub).</li>
+    </ol>
+
+    <h2 id="workflow">5. Suggested analyst workflow</h2>
+    <p>The following response targets are a suggested operating model for teams using VulnBeacon. They are not enforced by the product and do not replace your own SLA, CISA due dates or regulatory requirements.</p>
+    <div class="table-wrap" style="margin-bottom:18px">
+      <table class="data">
+        <thead>
+          <tr><th>Priority</th><th>Suggested first review</th><th>Typical first action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>P1 · Exploited</td><td>Same business day</td><td>Check internet exposure of the affected product, apply the vendor patch or CISA-required action, enable compensating controls, and respect the CISA remediation due date.</td></tr>
+          <tr><td>P2 · Critical</td><td>Within 24–48 hours</td><td>Confirm whether the affected product or package is in use, test the patch, and schedule urgent change approval if exposure is confirmed.</td></tr>
+          <tr><td>P3 · High risk</td><td>Within the current patch cycle</td><td>Add to the remediation queue, verify version ranges, and upgrade to the fixed release.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Always validate the alert against your asset inventory and scanner data before acting. VulnBeacon does not scan hosts and does not know which software you run.</p>
+
+    <h2 id="freshness">6. Freshness and availability</h2>
+    <ul>
+      <li><b>Collection cadence:</b> the build script runs on a schedule every 15 minutes via GitHub Actions.</li>
+      <li><b>Data file:</b> the result is written to <code>data/alerts.json</code>. The file is rewritten and committed only when the alert set or statistics change, keeping history clean. The <code>generatedAt</code> field is the time of that last change.</li>
+      <li><b>Dashboard refresh:</b> the browser checks for a new data file every 2 minutes and when the tab becomes active again.</li>
+      <li><b>Upstream cadence:</b> CISA KEV, NVD and EPSS are not updated every 15 minutes. The schedule gives fast pickup, not a guarantee that a source published something new in that period.</li>
+      <li><b>Source failures:</b> if one source fails, the other sources are still processed. Warnings are recorded in the <code>errors</code> field of the data file and shown as a notice on the dashboard.</li>
+      <li><b>Live status:</b> see the <a href="status.html">Status page</a> for the current data age and source counts.</li>
+    </ul>
+
+    <h2 id="limitations">7. Limitations and responsible use</h2>
+    <ul>
+      <li><b>No asset context.</b> Alerts are not matched to your infrastructure. A critical CVE in software you do not use is not a real risk for you.</li>
+      <li><b>NVD enrichment lag.</b> Recently published CVE records can be missing CVSS, CPE configurations or CWE data. Product and version details for such records can be incomplete until NVD finishes analysis; the description and reference links are still shown.</li>
+      <li><b>Non-CVE advisories.</b> GitHub advisories without a CVE ID appear under their GHSA ID and may have no EPSS score, because EPSS is CVE-based.</li>
+      <li><b>EPSS is a forecast.</b> It is a model estimate, not proof of exploitation. A low EPSS does not make a critical CVE safe to ignore.</li>
+      <li><b>Pagination limits.</b> The build pulls up to the first 100 recent advisories per severity from GitHub and up to 2,000 NVD records per severity in the window. An exceptional spike could exceed these limits.</li>
+      <li><b>Severity source.</b> CVSS values are shown as published by the source; VulnBeacon does not recalculate them.</li>
+      <li><b>Informational use.</b> The dashboard is a prioritization aid. It comes with no warranty and is not a substitute for a full vulnerability management program. See <a href="terms.html">Terms</a>.</li>
+    </ul>
+
+    <p class="small dim" style="margin-top:24px">Last reviewed: January 2026. The rules above match the current <code>scripts/build_alerts.py</code> implementation.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">
+        <span class="brand-logo"><img src="icon.svg" alt="" /></span>
+        <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
+      </a>
+      <p>Live vulnerability intelligence that helps teams act on exploited and critical CVEs first.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="dashboard.html">Live dashboard</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="status.html">Status</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="docs.html">Documentation</a>
+        <a href="docs.html#feed">Data feed</a>
+        <a href="docs.html#alerts">Alert setup</a>
+        <a href="data/alerts.json">alerts.json</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="contact.html">Contact</a>
+        <a href="https://www.linkedin.com/in/suresh0mahto" target="_blank" rel="noopener noreferrer">LinkedIn · Suresh Mahto</a>
+        <a href="https://t.me/+zHl-8EAw_MtlNTM9" target="_blank" rel="noopener noreferrer">Telegram alerts</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html#cookies">Cookies</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span data-year>2026</span> VulnBeacon · Built by Suresh Mahto</span>
+    <span>Data: CISA KEV · NVD · GitHub Advisories · EPSS (FIRST). Not affiliated with CISA, NIST, GitHub or FIRST.</span>
+  </div>
+</footer>
+</div>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
