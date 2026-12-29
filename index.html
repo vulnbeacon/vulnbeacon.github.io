@@ -9,6 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="stylesheet" href="assets/site.css" />
+<link rel="stylesheet" href="assets/extras.css" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -27,6 +28,7 @@
     <nav class="site-nav" id="siteNav" aria-label="Main">
       <a href="index.html" aria-current="page">Home</a>
       <a href="dashboard.html">Dashboard</a>
+      <a href="blog.html">Blog</a>
       <a href="methodology.html">Methodology</a>
       <a href="docs.html">Docs</a>
       <a href="contact.html">Contact</a>
@@ -57,21 +59,21 @@
           <span class="live-pill"><i></i> LIVE</span>
         </div>
         <div class="mini-stats">
-          <div class="mini-stat" style="--accent: var(--p1)">
+          <a class="mini-stat" href="dashboard.html?level=1" title="View all P1 exploited vulnerabilities" style="--accent: var(--p1)">
             <div class="k">P1 Exploited</div>
             <div class="v" id="snapP1">–</div>
             <div class="s">CISA KEV</div>
-          </div>
-          <div class="mini-stat" style="--accent: var(--p2)">
+          </a>
+          <a class="mini-stat" href="dashboard.html?level=2" title="View all P2 critical vulnerabilities" style="--accent: var(--p2)">
             <div class="k">P2 Critical</div>
             <div class="v" id="snapP2">–</div>
             <div class="s">CVSS 9+ / EPSS 50%+</div>
-          </div>
-          <div class="mini-stat" style="--accent: var(--p3)">
+          </a>
+          <a class="mini-stat" href="dashboard.html?level=3" title="View all P3 high risk vulnerabilities" style="--accent: var(--p3)">
             <div class="k">P3 High risk</div>
             <div class="v" id="snapP3">–</div>
             <div class="s">CVSS 7.0–8.9</div>
-          </div>
+          </a>
         </div>
         <div class="snap-list" id="snapList">
           <div class="snap-empty">Loading live exploited CVEs…</div>
@@ -190,6 +192,20 @@
     </div>
   </section>
 
+  <section class="section tight" id="threat-briefs">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Auto-generated blog</span>
+        <h2>Daily threat briefs, written automatically.</h2>
+        <p class="lead">The live feed writes its own short brief every day: what is exploited now, which critical CVEs have the highest exploitation chance, and what is linked to ransomware. It updates on its own when the data changes.</p>
+      </div>
+      <div class="brief-grid" id="latestBriefs">
+        <p class="brief-empty">Loading threat briefs…</p>
+      </div>
+      <p style="margin-top:18px"><a class="btn sm" href="blog.html">View all threat briefs →</a></p>
+    </div>
+  </section>
+
 </main>
 
 <footer class="site-footer">
@@ -224,6 +240,7 @@
 </div>
 
 <script src="assets/site.js"></script>
+<script src="assets/blog.js"></script>
 <script>
 (function () {
   "use strict";
