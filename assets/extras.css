@@ -1,4 +1,4 @@
-/* VulnBeacon extras: clickable priority tiles and auto-generated threat briefs */
+/* VulnBeacon extras: clickable priority tiles and threat briefs */
 
 /* Clickable priority tiles (home snapshot + dashboard stats) */
 a.mini-stat { display: block; color: inherit; text-decoration: none; transition: border-color 0.16s, background 0.16s, transform 0.16s; }
