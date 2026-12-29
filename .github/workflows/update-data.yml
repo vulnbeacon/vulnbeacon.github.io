@@ -9,7 +9,6 @@ on:
     paths:
       - "scripts/build_alerts.py"
       - "scripts/build_blog.py"
-      - "scripts/site_patch.py"
       - ".github/workflows/update-data.yml"
 
 permissions:
@@ -50,19 +49,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: update CVE dashboard data and threat briefs"
-          git push
-
-      - name: Apply pending site patch
-        run: python3 scripts/site_patch.py
-
-      - name: Commit site patch changes
-        run: |
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No site changes."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: apply site security and CVE search update"
           git push
