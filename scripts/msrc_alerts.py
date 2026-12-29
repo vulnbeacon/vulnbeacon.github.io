@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 ALERTS_FILE = os.getenv("ALERTS_FILE", "data/alerts.json")
 MSRC_URL = "https://api.msrc.microsoft.com/sug/v2.0/en-US/vulnerability"
 EPSS_URL = "https://api.first.org/data/v1/epss?cve="
-DAYS = int(os.getenv("DASHBOARD_DAYS", "7") or 7)
+DAYS = int(os.getenv("DASHBOARD_DAYS", "30") or 30)
 
 RISK_RULES = [
     ("Remote Code Execution", r"remote code execution|\bRCE\b|arbitrary code execution|code execution"),
@@ -54,6 +54,19 @@ def fetch_json(url, timeout=60):
     req = urllib.request.Request(url, headers={"User-Agent": "VulnBeacon-Dashboard", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8-sig"))
+
+
+def fetch_msrc(cutoff):
+    """Fetch all MSRC rows revised since the cutoff (the API pages at 500 rows)."""
+    q = urllib.parse.urlencode({"$filter": "latestRevisionDate ge " + cutoff.strftime("%Y-%m-%dT%H:%M:%SZ")})
+    url = MSRC_URL + "?" + q
+    rows, pages = [], 0
+    while url and pages < 80:
+        data = fetch_json(url)
+        rows.extend(data.get("value") or [])
+        url = data.get("@odata.nextLink")
+        pages += 1
+    return rows
 
 
 def risk_level(score, vector, text):
@@ -100,8 +113,7 @@ def main():
 
     rows = []
     try:
-        q = urllib.parse.urlencode({"$filter": "latestRevisionDate ge " + cutoff.strftime("%Y-%m-%dT%H:%M:%SZ")})
-        rows = fetch_json(MSRC_URL + "?" + q).get("value") or []
+        rows = fetch_msrc(cutoff)
     except Exception as exc:  # noqa: BLE001 - keep the site alive if MSRC is slow
         errors.append(f"Microsoft MSRC: {exc}")
 
@@ -120,6 +132,10 @@ def main():
         title = clip(str(row.get("cveTitle") or cve), 160)
         level, reasons = risk_level(score, vector, title)
         if not level:
+            continue
+        # Mariner (Azure Linux) carries many third-party package CVEs; keep only
+        # its critical ones so the dashboard stays readable.
+        if level == 3 and str(row.get("tag") or "").strip().lower() == "mariner":
             continue
         cur = by_id.get(cve)
         if cur is not None and int(cur.get("level") or 9) <= level:
@@ -155,21 +171,24 @@ def main():
 
     # EPSS for new MSRC CVEs
     if added:
+        scores = {}
         try:
-            epss_data = fetch_json(EPSS_URL + ",".join(added))
-            scores = {r["cve"]: float(r["epss"]) for r in epss_data.get("data", [])}
-            for cve in added:
-                e = by_id[cve]
-                val = scores.get(cve)
-                if val is None:
-                    continue
-                e["epss"] = val
-                if val >= 0.5:
-                    e["level"] = 2
-                    if not any(str(r).startswith("EPSS") for r in e["reasons"]):
-                        e["reasons"].insert(0, f"EPSS {val * 100:.0f}%")
+            for i in range(0, len(added), 100):
+                epss_data = fetch_json(EPSS_URL + ",".join(added[i:i + 100]))
+                for r in epss_data.get("data", []):
+                    scores[r["cve"]] = float(r["epss"])
         except Exception as exc:  # noqa: BLE001 - EPSS is optional
             print(f"EPSS unavailable: {exc}")
+        for cve in added:
+            e = by_id[cve]
+            val = scores.get(cve)
+            if val is None:
+                continue
+            e["epss"] = val
+            if val >= 0.5:
+                e["level"] = 2
+                if not any(str(r).startswith("EPSS") for r in e["reasons"]):
+                    e["reasons"].insert(0, f"EPSS {val * 100:.0f}%")
 
     def sort_key(a):
         pub = parse_date(a.get("published"))
