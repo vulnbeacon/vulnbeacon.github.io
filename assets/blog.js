@@ -1,4 +1,4 @@
-/* VulnBeacon auto-generated threat briefs: renders the homepage list and the blog page. */
+/* VulnBeacon threat briefs: renders the homepage list and the blog page. */
 (function () {
   "use strict";
 
@@ -40,7 +40,7 @@
   function postHtml(p) {
     var s = p.stats || {};
     var out = '<article class="brief-post" id="' + esc(p.id) + '">' +
-      '<div class="date">' + esc(fmtDate(p.date)) + " · Auto-generated</div>" +
+      '<div class="date">' + esc(fmtDate(p.date)) + "</div>" +
       "<h2>" + esc(p.title) + "</h2>" +
       '<p class="summary">' + esc(p.summary) + "</p>" +
       '<div class="brief-stats">' +
