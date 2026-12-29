@@ -11,6 +11,7 @@
   var state = {
     alerts: [],
     generatedAt: "",
+    days: 30,
     errors: [],
     stats: {},
     level: "all",
@@ -266,6 +267,7 @@
 
       state.alerts = data.alerts || [];
       state.generatedAt = data.generatedAt || "";
+      state.days = data.days || 30;
       state.errors = data.errors || [];
       state.stats = data.stats || {};
       state.lastFetch = Date.now();
@@ -303,7 +305,7 @@
     $("statP3").textContent = p3;
     $("statKevWeek").textContent = s.kevThisWeek != null ? s.kevThisWeek : "–";
     $("statKev").textContent = (s.kevTotal != null ? Number(s.kevTotal).toLocaleString() : "–") + " in CISA KEV catalog";
-    var days = 7;
+    var days = state.days || 30;
     $("heroSub").textContent = state.alerts.length + " qualifying alerts in the last " + days +
       " days. Medium and low severity are filtered out. Last data change: " + (relTime(state.generatedAt) || "unknown") + ".";
     var counts = { all: state.alerts.length, 1: p1, 2: p2, 3: p3 };
@@ -656,7 +658,7 @@
             setTimeout(function () { el.style.borderColor = ""; }, 2400);
           }
         } else {
-          toast("CVE " + cve + " was not found in the current 7-day window.");
+          toast("CVE " + cve + " was not found in the current " + (state.days || 30) + "-day window.");
         }
       }
     } catch (_) {}
