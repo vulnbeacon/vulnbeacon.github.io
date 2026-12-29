@@ -24,6 +24,57 @@
     });
   }
 
+  // Report form on the contact page: sends the report by email through Web3Forms.
+  var reportForm = document.getElementById("reportForm");
+  if (reportForm) {
+    var reportStatus = document.getElementById("reportStatus");
+    var reportBtn = reportForm.querySelector('button[type="submit"]');
+    reportForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!reportForm.checkValidity()) {
+        reportForm.reportValidity();
+        return;
+      }
+      var keyInput = reportForm.querySelector('input[name="access_key"]');
+      if (!keyInput || !keyInput.value || keyInput.value.indexOf("YOUR_") === 0) {
+        reportStatus.className = "report-status small err";
+        reportStatus.textContent = "The report form is not switched on yet. Please try again later.";
+        return;
+      }
+      var data = {};
+      new FormData(reportForm).forEach(function (v, k) { data[k] = v; });
+      var label = reportBtn.textContent;
+      reportBtn.disabled = true;
+      reportBtn.textContent = "Sending…";
+      reportStatus.className = "report-status small";
+      reportStatus.textContent = "";
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data)
+      })
+        .then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, json: j }; });
+        })
+        .then(function (res) {
+          if (!res.ok || res.json.success !== true) {
+            throw new Error(res.json.message || "Send failed");
+          }
+          reportForm.reset();
+          reportStatus.className = "report-status small ok";
+          reportStatus.textContent = "Thanks. Your report was sent.";
+        })
+        .catch(function () {
+          reportStatus.className = "report-status small err";
+          reportStatus.textContent = "The report could not be sent. Please try again later.";
+        })
+        .then(function () {
+          reportBtn.disabled = false;
+          reportBtn.textContent = label;
+        });
+    });
+  }
+
   // Footer year
   var yearEls = document.querySelectorAll("[data-year]");
   var y = new Date().getFullYear();
@@ -133,7 +184,7 @@
     var R = Math.min(w, h) * 0.62;
     var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
     g.addColorStop(0, "rgba(125, 211, 252," + (0.34 * pulse).toFixed(3) + ")");
-    g.addColorStop(0.16, "rgba(56, 189, 248," + (0.2 * pulse).toFixed(3) + ")");
+    g.addColorStop(0.16, "rgba(56, 189, 248," + (0.34 * pulse * 0.588).toFixed(3) + ")");
     g.addColorStop(0.45, "rgba(37, 99, 235," + (0.1 * pulse).toFixed(3) + ")");
     g.addColorStop(1, "rgba(37, 99, 235, 0)");
     ctx.fillStyle = g;
