@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "scripts/build_alerts.py"
+      - "scripts/build_blog.py"
       - ".github/workflows/update-data.yml"
 
 permissions:
@@ -35,14 +36,17 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: python3 scripts/build_alerts.py
 
+      - name: Build threat briefs (blog)
+        run: python3 scripts/build_blog.py
+
       - name: Commit updated data
         run: |
-          git add data/alerts.json
-          if git diff --cached --quiet -- data/alerts.json; then
+          git add data/alerts.json data/blog.json
+          if git diff --cached --quiet -- data/alerts.json data/blog.json; then
             echo "No data changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: update CVE dashboard data"
+          git commit -m "chore: update CVE dashboard data and threat briefs"
           git push
