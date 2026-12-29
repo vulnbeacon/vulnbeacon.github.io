@@ -1,10 +1,9 @@
 /* VulnBeacon extras: clickable priority tiles and threat briefs */
 
-/* Daily threat briefs at the top of the homepage */
+/* Latest posts at the top of the homepage */
 .section.briefs-top { padding: 30px 0 4px; }
 .briefs-top .section-head { margin-bottom: 18px; }
 .briefs-top .section-head .lead { font-size: 14.5px; margin-bottom: 0; }
-
 /* Clickable priority tiles (home snapshot + dashboard stats) */
 a.mini-stat { display: block; color: inherit; text-decoration: none; transition: border-color 0.16s, background 0.16s, transform 0.16s; }
 a.mini-stat:hover { text-decoration: none; border-color: var(--border-strong); background: rgba(255, 255, 255, 0.06); transform: translateY(-2px); }
@@ -14,7 +13,7 @@ a.stat:hover { text-decoration: none; border-color: var(--border-strong); backgr
 a.stat:focus-visible { border-color: var(--brand); }
 a.stat .go { display: block; margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--brand); }
 
-/* Threat brief cards and posts */
+/* Blog cards and posts */
 .brief-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .brief-card {
   display: flex; flex-direction: column; gap: 8px; color: inherit; text-decoration: none;
@@ -23,6 +22,7 @@ a.stat .go { display: block; margin-top: 6px; font-size: 11px; font-weight: 700;
   transition: border-color 0.18s, transform 0.18s, background 0.18s;
 }
 .brief-card:hover { text-decoration: none; border-color: rgba(56, 189, 248, 0.45); transform: translateY(-2px); box-shadow: 0 14px 34px rgba(2, 6, 16, 0.4); }
+.brief-card .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brief-card .date, .brief-post .date { font-size: 11.5px; color: var(--brand); font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
 .brief-card h3 { font-size: 17px; margin: 0; }
 .brief-card p { font-size: 13.5px; color: var(--muted); margin: 0; }
@@ -33,7 +33,8 @@ a.stat .go { display: block; margin-top: 6px; font-size: 11px; font-weight: 700;
   border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
   scroll-margin-top: 90px;
 }
-.brief-post h2 { font-size: 21px; margin: 4px 0 6px; }
+.brief-post[hidden] { display: none; }
+.brief-post h2 { font-size: 21px; margin: 8px 0 6px; }
 .brief-post .summary { color: var(--muted); font-size: 14px; }
 .brief-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
 .brief-stat { background: rgba(255, 255, 255, 0.025); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
@@ -53,6 +54,33 @@ a.stat .go { display: block; margin-top: 6px; font-size: 11px; font-weight: 700;
 .brief-row .m { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 .brief-post .note { margin: 16px 0 0; font-size: 12px; color: var(--dim); }
 .brief-empty { color: var(--dim); font-size: 13px; }
+
+/* Post type pill and meta */
+.post-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.type-pill {
+  display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800;
+  letter-spacing: 0.6px; text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); color: var(--muted); white-space: nowrap;
+}
+.type-pill.t-news { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); color: #bfe9ff; }
+.type-pill.t-cve { border-color: rgba(255, 77, 109, 0.45); background: rgba(255, 77, 109, 0.12); color: #ffb3ad; }
+.type-pill.t-brief { border-color: rgba(99, 102, 241, 0.5); background: rgba(99, 102, 241, 0.14); color: #cfd2ff; }
+.post-src { font-size: 12px; color: var(--muted); }
+
+/* CVE deep dive and news post body */
+.post-cve .brief-stats { margin-top: 12px; }
+.post-list { margin: 0 0 4px; padding-left: 18px; color: #c7d3e8; font-size: 13.5px; line-height: 1.6; }
+.post-list li { margin-bottom: 4px; }
+.post-cve .callout { font-size: 13.5px; }
+.post-cve .links, .post-news .links { margin-bottom: 4px; }
+.cve-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.cve-chip {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--brand);
+  border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08);
+  border-radius: 999px; padding: 4px 10px; text-decoration: none;
+}
+.cve-chip:hover { background: rgba(56, 189, 248, 0.18); text-decoration: none; }
+.blog-filters { margin: 0 0 18px; }
 
 @media (max-width: 860px) {
   .brief-grid { grid-template-columns: 1fr; }
