@@ -184,7 +184,7 @@
     var R = Math.min(w, h) * 0.62;
     var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
     g.addColorStop(0, "rgba(125, 211, 252," + (0.34 * pulse).toFixed(3) + ")");
-    g.addColorStop(0.16, "rgba(56, 189, 248," + (0.34 * pulse * 0.588).toFixed(3) + ")");
+    g.addColorStop(0.16, "rgba(56, 189, 248," + (0.2 * pulse).toFixed(3) + ")");
     g.addColorStop(0.45, "rgba(37, 99, 235," + (0.1 * pulse).toFixed(3) + ")");
     g.addColorStop(1, "rgba(37, 99, 235, 0)");
     ctx.fillStyle = g;
