@@ -1,0 +1,58 @@
+/* VulnBeacon extras: clickable priority tiles and auto-generated threat briefs */
+
+/* Clickable priority tiles (home snapshot + dashboard stats) */
+a.mini-stat { display: block; color: inherit; text-decoration: none; transition: border-color 0.16s, background 0.16s, transform 0.16s; }
+a.mini-stat:hover { text-decoration: none; border-color: var(--border-strong); background: rgba(255, 255, 255, 0.06); transform: translateY(-2px); }
+a.mini-stat:focus-visible { border-color: var(--brand); }
+a.stat { display: block; color: inherit; text-decoration: none; transition: border-color 0.16s, background 0.16s, transform 0.16s; }
+a.stat:hover { text-decoration: none; border-color: var(--border-strong); background: linear-gradient(180deg, var(--panel-3), var(--panel-2)); transform: translateY(-2px); }
+a.stat:focus-visible { border-color: var(--brand); }
+a.stat .go { display: block; margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--brand); }
+
+/* Threat brief cards and posts */
+.brief-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.brief-card {
+  display: flex; flex-direction: column; gap: 8px; color: inherit; text-decoration: none;
+  background: linear-gradient(180deg, rgba(17, 29, 51, 0.85), rgba(13, 22, 40, 0.9));
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+  transition: border-color 0.18s, transform 0.18s, background 0.18s;
+}
+.brief-card:hover { text-decoration: none; border-color: var(--border-strong); transform: translateY(-2px); }
+.brief-card .date, .brief-post .date { font-size: 11.5px; color: var(--brand); font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
+.brief-card h3 { font-size: 17px; margin: 0; }
+.brief-card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+.brief-card .more { margin-top: auto; font-size: 12.5px; color: var(--brand); font-weight: 700; }
+.brief-list { display: grid; gap: 18px; }
+.brief-post {
+  background: linear-gradient(180deg, rgba(17, 29, 51, 0.85), rgba(13, 22, 40, 0.9));
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
+  scroll-margin-top: 90px;
+}
+.brief-post h2 { font-size: 21px; margin: 4px 0 6px; }
+.brief-post .summary { color: var(--muted); font-size: 14px; }
+.brief-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+.brief-stat { background: rgba(255, 255, 255, 0.025); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
+.brief-stat b { display: block; font-size: 20px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.brief-stat span { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); font-weight: 700; }
+.brief-post h3 { font-size: 15px; margin: 18px 0 8px; }
+.brief-rows { display: grid; gap: 6px; }
+.brief-row {
+  display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: baseline;
+  padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02); color: var(--text); text-decoration: none;
+  font-size: 13px; transition: border-color 0.16s, background 0.16s;
+}
+.brief-row:hover { text-decoration: none; border-color: var(--border-strong); background: rgba(255, 255, 255, 0.045); }
+.brief-row .cve { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--brand); }
+.brief-row .t { flex: 1 1 220px; color: #d9e4f6; }
+.brief-row .m { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.brief-post .note { margin: 16px 0 0; font-size: 12px; color: var(--dim); }
+.brief-empty { color: var(--dim); font-size: 13px; }
+
+@media (max-width: 860px) {
+  .brief-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .brief-stats { grid-template-columns: repeat(2, 1fr); }
+  .brief-post { padding: 18px; }
+}
