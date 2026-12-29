@@ -7,8 +7,8 @@
 <meta name="author" content="Suresh Mahto" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
-<title>Threat briefs — VulnBeacon</title>
-<meta name="description" content="Daily threat briefs from the VulnBeacon live CVE feed: exploited vulnerabilities, critical CVEs and ransomware-linked alerts." />
+<title>Blog — VulnBeacon</title>
+<meta name="description" content="Security news from public feeds, in-depth CVE writeups built from CISA KEV, NVD, EPSS and GitHub Advisories, and a daily threat brief." />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="stylesheet" href="assets/site.css" />
@@ -46,13 +46,16 @@
   <div class="wrap">
     <div class="page-head">
       <span class="eyebrow">Blog</span>
-      <h1>Daily threat briefs</h1>
-      <p class="lead">Each day VulnBeacon shares a short brief from the live feed: actively exploited CVEs, critical CVEs with the highest exploitation chance, and alerts linked to ransomware. The brief refreshes when the data changes.</p>
-      <p class="small dim">Want the full list with search, filters and CSV export? <a href="dashboard">Open the live dashboard</a>. Briefs come from public data and are not manual analysis.</p>
+      <h1>Security news and CVE deep dives</h1>
+      <p class="lead">VulnBeacon collects vulnerability news from public security feeds, builds in-depth posts for the most important CVEs, and adds a short daily brief from the live feed. News comes from the original publishers. CVE posts combine CISA KEV, NVD, GitHub Advisories and FIRST EPSS.</p>
+      <p class="small dim">Want the full list with search, filters and CSV export?
+        <a href="dashboard">Open the live dashboard</a>. Posts come from public data and are not manual analysis.</p>
     </div>
 
+    <div class="chips blog-filters" id="blogFilters" aria-label="Post types"></div>
+
     <div class="brief-list" id="blogList">
-      <p class="brief-empty">Loading threat briefs…</p>
+      <p class="brief-empty">Loading posts…</p>
     </div>
   </div>
 </main>
