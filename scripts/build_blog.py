@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build data/blog.json with auto-generated daily threat briefs (stdlib only).
+"""Build data/blog.json with daily threat briefs (stdlib only).
 
 Reads data/alerts.json and writes one brief per UTC day. The brief for the
 current day is refreshed as new data arrives; older briefs are kept as history.
@@ -77,7 +77,7 @@ def main():
         "critical": [slim(a) for a in p2],
         "ransomware": [slim(a) for a in ransomware],
         "note": (
-            "Auto-generated from the VulnBeacon live feed (CISA KEV, NVD, GitHub Advisories, FIRST EPSS). "
+            "Built from the VulnBeacon live feed (CISA KEV, NVD, GitHub Advisories, FIRST EPSS). "
             "This is not manual analysis. Confirm details in the linked sources before you act."
         ),
     }
