@@ -1,0 +1,29 @@
+/* VulnBeacon CVE search and suggestions */
+.cve-search { position: relative; display: flex; gap: 8px; margin: 16px 0 10px; max-width: 560px; }
+.cve-search > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--dim); pointer-events: none; }
+.cve-search input {
+  flex: 1 1 auto; min-width: 0; padding: 11px 12px 11px 36px; border-radius: 11px;
+  background: rgba(8, 13, 25, 0.85); border: 1px solid var(--border); color: var(--text); font-size: 14px;
+}
+.cve-search input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
+.search-suggest {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40;
+  background: #0d1628; border: 1px solid var(--border-strong); border-radius: 12px;
+  padding: 6px; box-shadow: var(--shadow); display: grid; gap: 4px; max-height: 340px; overflow-y: auto;
+}
+.search-suggest[hidden] { display: none; }
+.sug-item {
+  display: flex; gap: 8px; align-items: center; width: 100%; text-align: left;
+  background: transparent; border: 1px solid transparent; border-radius: 9px;
+  padding: 8px 9px; color: var(--text); cursor: pointer; font-size: 13px;
+}
+.sug-item:hover, .sug-item.active { background: rgba(56, 189, 248, 0.09); border-color: rgba(56, 189, 248, 0.28); }
+.sug-item .pill { flex: none; font-size: 9.5px; padding: 3px 6px; }
+.sug-item .cve { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--brand); flex: none; }
+.sug-item .t { color: #d9e4f6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; min-width: 0; }
+.sug-empty { padding: 8px 10px; font-size: 12.5px; color: var(--dim); }
+@media (max-width: 620px) {
+  .cve-search { flex-wrap: wrap; }
+  .cve-search input { flex: 1 1 100%; }
+  .cve-search .search-suggest { flex-basis: 100%; position: static; margin-top: 2px; }
+}
