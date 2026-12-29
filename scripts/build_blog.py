@@ -381,6 +381,31 @@ def main():
         news_by_id[p["id"]] = p
     news_posts = sorted(news_by_id.values(), key=lambda p: p.get("date", ""), reverse=True)[:KEEP_NEWS]
 
+    # ---- Attach CVE facts from the live feed to news posts ----
+    alert_by_cve = {}
+    for a in alerts:
+        key = (a.get("cve") or a.get("id") or "").upper()
+        if key:
+            alert_by_cve.setdefault(key, a)
+    for p in news_posts:
+        refs = []
+        for cve in (p.get("cves") or []):
+            a = alert_by_cve.get(cve.upper())
+            if not a:
+                continue
+            refs.append({
+                "cve": cve.upper(),
+                "title": clean_html(a.get("title") or ""),
+                "score": round(float(a.get("score") or 0), 1),
+                "epss": float(a.get("epss") or 0),
+                "kev": bool(a.get("kev")),
+                "ransomware": bool(a.get("ransomware")),
+                "level": a.get("level"),
+                "products": [x for x in (a.get("products") or []) if x][:3],
+                "action": clean_html(a.get("action") or ""),
+            })
+        p["cveRefs"] = refs
+
     # ---- CVE deep dives ----
     coverage = {}
     for p in news_posts:
