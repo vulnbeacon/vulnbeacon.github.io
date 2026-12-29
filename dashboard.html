@@ -9,6 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="stylesheet" href="assets/site.css" />
+<link rel="stylesheet" href="assets/extras.css" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -27,6 +28,7 @@
     <nav class="site-nav" id="siteNav" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="dashboard.html" aria-current="page">Dashboard</a>
+      <a href="blog.html">Blog</a>
       <a href="methodology.html">Methodology</a>
       <a href="docs.html">Docs</a>
       <a href="contact.html">Contact</a>
@@ -45,21 +47,24 @@
     </div>
 
     <div class="stats">
-      <div class="stat" style="--accent: var(--p1)">
+      <a class="stat" href="dashboard.html?level=1" title="Show all P1 exploited vulnerabilities" style="--accent: var(--p1)">
         <div class="label">● P1 Exploited</div>
         <div class="num" id="statP1">–</div>
         <div class="sub">Actively exploited (CISA KEV)</div>
-      </div>
-      <div class="stat" style="--accent: var(--p2)">
+        <span class="go">View all P1 →</span>
+      </a>
+      <a class="stat" href="dashboard.html?level=2" title="Show all P2 critical vulnerabilities" style="--accent: var(--p2)">
         <div class="label">▲ P2 Critical</div>
         <div class="num" id="statP2">–</div>
         <div class="sub">CVSS 9.0+ or EPSS ≥ 50%</div>
-      </div>
-      <div class="stat" style="--accent: var(--p3)">
+        <span class="go">View all P2 →</span>
+      </a>
+      <a class="stat" href="dashboard.html?level=3" title="Show all P3 high risk vulnerabilities" style="--accent: var(--p3)">
         <div class="label">◆ P3 High risk</div>
         <div class="num" id="statP3">–</div>
         <div class="sub">CVSS 7.0–8.9</div>
-      </div>
+        <span class="go">View all P3 →</span>
+      </a>
       <div class="stat" style="--accent: var(--ok)">
         <div class="label">New in CISA KEV · 7 days</div>
         <div class="num" id="statKevWeek">–</div>
