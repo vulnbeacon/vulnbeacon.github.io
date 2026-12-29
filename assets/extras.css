@@ -1,5 +1,10 @@
 /* VulnBeacon extras: clickable priority tiles and threat briefs */
 
+/* Daily threat briefs at the top of the homepage */
+.section.briefs-top { padding: 30px 0 4px; }
+.briefs-top .section-head { margin-bottom: 18px; }
+.briefs-top .section-head .lead { font-size: 14.5px; margin-bottom: 0; }
+
 /* Clickable priority tiles (home snapshot + dashboard stats) */
 a.mini-stat { display: block; color: inherit; text-decoration: none; transition: border-color 0.16s, background 0.16s, transform 0.16s; }
 a.mini-stat:hover { text-decoration: none; border-color: var(--border-strong); background: rgba(255, 255, 255, 0.06); transform: translateY(-2px); }
@@ -17,7 +22,7 @@ a.stat .go { display: block; margin-top: 6px; font-size: 11px; font-weight: 700;
   border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
   transition: border-color 0.18s, transform 0.18s, background 0.18s;
 }
-.brief-card:hover { text-decoration: none; border-color: var(--border-strong); transform: translateY(-2px); }
+.brief-card:hover { text-decoration: none; border-color: rgba(56, 189, 248, 0.45); transform: translateY(-2px); box-shadow: 0 14px 34px rgba(2, 6, 16, 0.4); }
 .brief-card .date, .brief-post .date { font-size: 11.5px; color: var(--brand); font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
 .brief-card h3 { font-size: 17px; margin: 0; }
 .brief-card p { font-size: 13.5px; color: var(--muted); margin: 0; }

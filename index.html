@@ -44,6 +44,20 @@
 </header>
 
 <main id="main">
+  <section class="section tight briefs-top" id="threat-briefs">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Threat briefs</span>
+        <h2>Daily threat briefs.</h2>
+        <p class="lead">A short daily brief from the live feed: what is exploited now, which critical CVEs have the highest exploitation chance, and what is linked to ransomware. It updates when the data changes.</p>
+      </div>
+      <div class="brief-grid" id="latestBriefs">
+        <p class="brief-empty">Loading threat briefs…</p>
+      </div>
+      <p style="margin:14px 0 0"><a class="btn sm" href="blog.html">View all threat briefs →</a></p>
+    </div>
+  </section>
+
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
@@ -55,9 +69,11 @@
           <a class="btn" href="methodology.html">See the prioritization model</a>
         </div>
         <form class="cve-search" id="homeSearch" role="search" action="dashboard.html" method="get" autocomplete="off">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" id="homeSearchInput" name="q" placeholder="Search CVE, product or vendor…" aria-label="Search CVE" aria-autocomplete="list" aria-controls="homeSearchSuggest" aria-expanded="false" />
-          <button class="btn primary sm" type="submit">Search</button>
+          <div class="cve-search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="homeSearchInput" name="q" placeholder="Search CVE or product…" aria-label="Search CVE" aria-autocomplete="list" aria-controls="homeSearchSuggest" aria-expanded="false" />
+            <button type="submit">Search</button>
+          </div>
           <div class="search-suggest" id="homeSearchSuggest" role="listbox" hidden></div>
         </form>
         <p class="hero-note">No login · Public data sources · Data refreshed every 15 minutes · Browser and Telegram alerts</p>
@@ -199,20 +215,6 @@
           <p>The dashboard refreshes every 2 minutes. New P1 and P2 CVEs trigger phone notifications and Telegram updates so the right people act early.</p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="section tight" id="threat-briefs">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">Threat briefs</span>
-        <h2>Daily threat briefs.</h2>
-        <p class="lead">A short daily brief from the live feed: what is exploited now, which critical CVEs have the highest exploitation chance, and what is linked to ransomware. It updates when the data changes.</p>
-      </div>
-      <div class="brief-grid" id="latestBriefs">
-        <p class="brief-empty">Loading threat briefs…</p>
-      </div>
-      <p style="margin-top:18px"><a class="btn sm" href="blog.html">View all threat briefs →</a></p>
     </div>
   </section>
 

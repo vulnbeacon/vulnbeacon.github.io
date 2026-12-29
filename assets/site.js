@@ -1,4 +1,4 @@
-/* Shared site behaviour: mobile nav, footer year, subtle neon background. */
+/* Shared site behaviour: mobile nav, footer year, animated signal background. */
 (function () {
   "use strict";
 
@@ -29,15 +29,48 @@
   var y = new Date().getFullYear();
   for (var i = 0; i < yearEls.length; i++) yearEls[i].textContent = String(y);
 
-  // Subtle neon background: slow, transparent, never over content
+  // Animated background: glowing light streams and a dotted wave field.
   var canvas = document.getElementById("neonBg");
   if (!canvas || !canvas.getContext) return;
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var ctx = canvas.getContext("2d");
-  var colors = ["56,189,248", "168,85,247", "236,72,153", "46,230,168", "99,102,241"];
-  var blobs = [];
-  var w = 0, h = 0;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var RAY_COLORS = ["56,189,248", "56,189,248", "59,130,246", "99,102,241", "56,189,248", "168,85,247", "236,72,153"];
+  var w = 0, h = 0, cx = 0, cy = 0;
+  var rays = [], sparks = [];
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function seed() {
+    var count = Math.round(Math.min(38, Math.max(16, w / 36)));
+    rays = [];
+    for (var i = 0; i < count; i++) {
+      rays.push({
+        a: (i / count) * Math.PI * 2 + rand(-0.09, 0.09),
+        len: Math.hypot(w, h) * rand(0.6, 0.95),
+        bend: Math.min(w, h) * rand(0.05, 0.2) * (Math.random() < 0.5 ? 1 : -1),
+        phase: rand(0, Math.PI * 2),
+        speed: rand(0.00018, 0.0004),
+        width: rand(0.7, 1.5),
+        c: RAY_COLORS[i % RAY_COLORS.length],
+        pPhase: rand(0, 1),
+        pSpeed: rand(0.035, 0.08),
+        pSize: rand(1, 2.2)
+      });
+    }
+    sparks = [];
+    var sparkCount = Math.round(Math.min(64, Math.max(22, w / 24)));
+    for (var s = 0; s < sparkCount; s++) {
+      sparks.push({
+        a: rand(0, Math.PI * 2),
+        d: rand(0, 1),
+        speed: rand(0.01, 0.04),
+        size: rand(0.7, 1.8),
+        tw: rand(0, Math.PI * 2),
+        c: s % 3 === 0 ? "125,211,252" : s % 3 === 1 ? "99,102,241" : "56,189,248"
+      });
+    }
+  }
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -46,72 +79,158 @@
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = w * 0.5;
+    cy = h * (w < 700 ? 0.38 : 0.42);
+    seed();
   }
-  function seed() {
-    blobs.length = 0;
-    var count = Math.max(3, Math.min(6, Math.round(w / 260)));
-    for (var i = 0; i < count; i++) {
-      blobs.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 150 + Math.random() * 200,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: (Math.random() - 0.5) * 0.22,
-        c: colors[i % colors.length],
-        p: Math.random() * Math.PI * 2
-      });
+
+  function quad(px, py, ctlx, ctly, ex, ey, tt) {
+    var u = 1 - tt;
+    return [
+      u * u * px + 2 * u * tt * ctlx + tt * tt * ex,
+      u * u * py + 2 * u * tt * ctly + tt * tt * ey
+    ];
+  }
+
+  // Dotted wave field below the horizon. The hills rise toward the glow.
+  function drawMesh(t) {
+    var cols = w < 600 ? 34 : 46;
+    var rows = w < 600 ? 12 : 15;
+    var focal = Math.min(w, h) * 1.1;
+    var worldHalf = (w * 0.62) / (0.55 * focal);
+    ctx.fillStyle = "rgb(125, 211, 252)";
+    for (var r = 0; r < rows; r++) {
+      var fr = r / (rows - 1);
+      var z = 1 + Math.pow(fr, 1.35) * 2.4;
+      var scale = focal / z;
+      var depthFade = Math.max(0.12, 1 - (z - 1) / 2.6);
+      var dotR = Math.max(0.6, Math.min(1.9, 2.6 / z));
+      for (var c = 0; c < cols; c++) {
+        var fc = c / (cols - 1);
+        var fx = fc * 2 - 1;
+        var X = fx * worldHalf;
+        var hill =
+          (Math.sin(X * 1.5 + z * 0.9 + t * 0.0007) * 0.5 +
+           Math.sin(X * 2.6 - z * 1.1 - t * 0.00045) * 0.28 + 0.85) *
+          Math.exp(-X * X * 0.22);
+        var sx = cx + X * scale * 0.55;
+        var sy = cy + (1.25 - hill) * scale * 0.78;
+        if (sx < -10 || sx > w + 10 || sy < -10 || sy > h + 10) continue;
+        var edgeFade = 1 - fx * fx * 0.7;
+        var twinkle = 0.75 + 0.25 * Math.sin(t * 0.0012 + c * 0.4 + r * 0.3);
+        var alpha = (0.14 + 0.5 * depthFade * edgeFade) * twinkle;
+        ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+        ctx.beginPath();
+        ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawGlow(t) {
+    var pulse = 0.85 + 0.15 * Math.sin(t * 0.0011);
+    var R = Math.min(w, h) * 0.62;
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    g.addColorStop(0, "rgba(125, 211, 252," + (0.34 * pulse).toFixed(3) + ")");
+    g.addColorStop(0.16, "rgba(56, 189, 248," + (0.2 * pulse).toFixed(3) + ")");
+    g.addColorStop(0.45, "rgba(37, 99, 235," + (0.1 * pulse).toFixed(3) + ")");
+    g.addColorStop(1, "rgba(37, 99, 235, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    var cr = Math.min(w, h) * 0.06;
+    var c2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+    c2.addColorStop(0, "rgba(224, 242, 254," + (0.55 * pulse).toFixed(3) + ")");
+    c2.addColorStop(1, "rgba(56, 189, 248, 0)");
+    ctx.fillStyle = c2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawRays(t) {
+    for (var i = 0; i < rays.length; i++) {
+      var r = rays[i];
+      var ux = Math.cos(r.a), uy = Math.sin(r.a);
+      var ex = cx + ux * r.len, ey = cy + uy * r.len;
+      var bend = r.bend * Math.sin(t * r.speed + r.phase);
+      var ctlx = cx + ux * r.len * 0.46 - uy * bend;
+      var ctly = cy + uy * r.len * 0.46 + ux * bend;
+      var grad = ctx.createLinearGradient(cx, cy, ex, ey);
+      grad.addColorStop(0, "rgba(" + r.c + ",0.34)");
+      grad.addColorStop(0.2, "rgba(" + r.c + ",0.26)");
+      grad.addColorStop(0.62, "rgba(" + r.c + ",0.1)");
+      grad.addColorStop(1, "rgba(" + r.c + ",0)");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = r.width;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.quadraticCurveTo(ctlx, ctly, ex, ey);
+      ctx.stroke();
+
+      // Moving pulse of light along the stream.
+      var tt = ((t * 0.001 * r.pSpeed + r.pPhase) % 1 + 1) % 1;
+      var pt = quad(cx, cy, ctlx, ctly, ex, ey, tt);
+      var fade = Math.sin(tt * Math.PI);
+      var size = r.pSize * (0.7 + 0.6 * fade);
+      ctx.fillStyle = "rgba(" + r.c + "," + (0.22 * fade).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], size * 3.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(240, 249, 255," + (0.85 * fade).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], size, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
+
+  function drawSparks(t) {
+    var maxD = Math.hypot(w, h) * 0.62;
+    for (var i = 0; i < sparks.length; i++) {
+      var s = sparks[i];
+      var d = ((s.d + t * 0.001 * s.speed) % 1 + 1) % 1;
+      var x = cx + Math.cos(s.a) * d * maxD;
+      var y = cy + Math.sin(s.a) * d * maxD * 0.72;
+      var fade = Math.pow(Math.sin(d * Math.PI), 0.7);
+      var a = fade * (0.35 + 0.35 * Math.sin(t * 0.002 + s.tw));
+      if (a <= 0.01) continue;
+      ctx.fillStyle = "rgba(" + s.c + "," + a.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(x, y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   function draw(t) {
     ctx.clearRect(0, 0, w, h);
     ctx.globalCompositeOperation = "lighter";
-    for (var i = 0; i < blobs.length; i++) {
-      var b = blobs[i];
-      b.x += b.vx;
-      b.y += b.vy;
-      if (b.x < -b.r) b.x = w + b.r; else if (b.x > w + b.r) b.x = -b.r;
-      if (b.y < -b.r) b.y = h + b.r; else if (b.y > h + b.r) b.y = -b.r;
-      var pulse = 0.8 + 0.2 * Math.sin(t / 5200 + b.p);
-      var g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-      g.addColorStop(0, "rgba(" + b.c + ",0.11)");
-      g.addColorStop(0.5, "rgba(" + b.c + ",0.04)");
-      g.addColorStop(1, "rgba(" + b.c + ",0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r * pulse, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.lineWidth = 1;
-    for (var a = 0; a < blobs.length; a++) {
-      for (var c = a + 1; c < blobs.length; c++) {
-        var b1 = blobs[a], b2 = blobs[c];
-        var d = Math.hypot(b1.x - b2.x, b1.y - b2.y);
-        if (d < 380) {
-          ctx.strokeStyle = "rgba(56,189,248," + (0.045 * (1 - d / 380)).toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.moveTo(b1.x, b1.y);
-          ctx.lineTo(b2.x, b2.y);
-          ctx.stroke();
-        }
-      }
-    }
+    drawMesh(t);
+    drawGlow(t);
+    drawRays(t);
+    drawSparks(t);
     ctx.globalCompositeOperation = "source-over";
   }
 
   resize();
-  seed();
-  var last = 0;
-  function loop(t) {
-    if (!document.hidden && t - last > 32) {
-      draw(t);
-      last = t;
-    }
+  if (reduceMotion) {
+    draw(0);
+  } else {
+    var last = 0;
+    var loop = function (t) {
+      if (!document.hidden && t - last > 32) {
+        draw(t);
+        last = t;
+      }
+      requestAnimationFrame(loop);
+    };
     requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
   var resizeTimer;
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { resize(); seed(); }, 150);
+    resizeTimer = setTimeout(function () {
+      resize();
+      if (reduceMotion) draw(0);
+    }, 150);
   });
 })();
