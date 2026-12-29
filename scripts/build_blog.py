@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build data/blog.json with daily threat briefs (stdlib only).
 
-Reads data/alerts.json and writes one brief per UTC day. The brief for the
-current day is refreshed as new data arrives; older briefs are kept as history.
+Reads data/alerts.json and writes one brief per UTC day. Runs after
+build_alerts.py in GitHub Actions. The brief for the current day is refreshed
+as new data arrives; older briefs are kept as history.
 """
 import json
 import os
