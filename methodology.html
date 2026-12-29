@@ -20,7 +20,7 @@
 <div class="shell">
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="index.html" aria-label="VulnBeacon home">
+    <a class="brand" href="home" aria-label="VulnBeacon home">
       <span class="brand-logo"><img src="icon.svg" alt="" /></span>
       <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
     </a>
@@ -28,14 +28,14 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <nav class="site-nav" id="siteNav" aria-label="Main">
-      <a href="index.html">Home</a>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="methodology.html" aria-current="page">Methodology</a>
-      <a href="docs.html">Docs</a>
-      <a href="contact.html">Contact</a>
+      <a href="home">Home</a>
+      <a href="dashboard">Dashboard</a>
+      <a href="methodology" aria-current="page">Methodology</a>
+      <a href="docs">Docs</a>
+      <a href="contact">Contact</a>
     </nav>
     <div class="header-cta">
-      <a class="btn primary sm" href="dashboard.html">Open live dashboard</a>
+      <a class="btn primary sm" href="dashboard">Open live dashboard</a>
     </div>
   </div>
 </header>
@@ -175,7 +175,7 @@
       <li><b>Dashboard refresh:</b> the browser checks for a new data file every 2 minutes and when the tab becomes active again.</li>
       <li><b>Upstream cadence:</b> CISA KEV, NVD and EPSS are not updated every 15 minutes. The schedule gives fast pickup, not a guarantee that a source published something new in that period.</li>
       <li><b>Source failures:</b> if one source fails, the other sources are still processed. Warnings are recorded in the <code>errors</code> field of the data file and shown as a notice on the dashboard.</li>
-      <li><b>Live status:</b> see the <a href="status.html">Status page</a> for the current data age and source counts.</li>
+      <li><b>Live status:</b> see the <a href="status">Status page</a> for the current data age and source counts.</li>
     </ul>
 
     <h2 id="limitations">7. Limitations and responsible use</h2>
@@ -186,7 +186,7 @@
       <li><b>EPSS is a forecast.</b> It is a model estimate, not proof of exploitation. A low EPSS does not make a critical CVE safe to ignore.</li>
       <li><b>Pagination limits.</b> The build pulls up to the first 100 recent advisories per severity from GitHub and up to 2,000 NVD records per severity in the window. An exceptional spike could exceed these limits.</li>
       <li><b>Severity source.</b> CVSS values are shown as published by the source; VulnBeacon does not recalculate them.</li>
-      <li><b>Informational use.</b> The dashboard is a prioritization aid. It comes with no warranty and is not a substitute for a full vulnerability management program. See <a href="terms.html">Terms</a>.</li>
+      <li><b>Informational use.</b> The dashboard is a prioritization aid. It comes with no warranty and is not a substitute for a full vulnerability management program. See <a href="terms">Terms</a>.</li>
     </ul>
 
     <p class="small dim" style="margin-top:24px">Last reviewed: January 2026. The rules above match the current <code>scripts/build_alerts.py</code> implementation.</p>
@@ -196,7 +196,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <a class="brand" href="index.html">
+      <a class="brand" href="home">
         <span class="brand-logo"><img src="icon.svg" alt="" /></span>
         <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
       </a>
@@ -205,15 +205,15 @@
     <div class="footer-cols">
       <div class="footer-col">
         <h4>Contact</h4>
-        <a href="contact.html">Contact</a>
+        <a href="contact">Contact</a>
         <a href="https://www.linkedin.com/in/suresh0mahto" target="_blank" rel="noopener noreferrer">LinkedIn · Suresh Mahto</a>
         <a href="https://t.me/+zHl-8EAw_MtlNTM9" target="_blank" rel="noopener noreferrer">Telegram alerts</a>
       </div>
       <div class="footer-col">
         <h4>Legal</h4>
-        <a href="terms.html">Terms</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="security.html">Security</a>
+        <a href="terms">Terms</a>
+        <a href="privacy">Privacy</a>
+        <a href="security">Security</a>
       </div>
     </div>
   </div>

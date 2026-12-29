@@ -18,7 +18,7 @@
   }
 
   function alertHref(a) {
-    return "dashboard.html?cve=" + encodeURIComponent(a.cve || a.id || "");
+    return "dashboard?cve=" + encodeURIComponent(a.cve || a.id || "");
   }
 
   function rowHtml(a, extra) {
@@ -70,7 +70,7 @@
   }
 
   function cardHtml(p) {
-    return '<a class="brief-card" href="blog.html#' + esc(p.id) + '">' +
+    return '<a class="brief-card" href="blog#' + esc(p.id) + '">' +
       '<span class="date">' + esc(fmtDate(p.date)) + "</span>" +
       "<h3>" + esc(p.title) + "</h3>" +
       "<p>" + esc(p.summary) + "</p>" +

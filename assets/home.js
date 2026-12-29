@@ -35,7 +35,7 @@
       list.innerHTML = top.map(function (a) {
         var color = a.level === 1 ? "var(--p1)" : a.level === 2 ? "var(--p2)" : "var(--p3)";
         var tag = a.level === 1 ? "P1 · Exploited" : a.level === 2 ? "P2 · Critical" : "P3 · High risk";
-        return '<a class="snap-item" style="--lc:' + color + '" href="dashboard.html?cve=' + encodeURIComponent(a.cve || a.id) + '">' +
+        return '<a class="snap-item" style="--lc:' + color + '" href="dashboard?cve=' + encodeURIComponent(a.cve || a.id) + '">' +
           '<span class="cve">' + esc(a.cve || a.id) + " · " + esc(tag) + "</span>" +
           '<div class="t">' + esc(a.title) + "</div></a>";
       }).join("");

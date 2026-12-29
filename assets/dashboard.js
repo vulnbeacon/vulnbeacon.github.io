@@ -32,7 +32,7 @@
   var NOTIFY_KEY = "vb_notify_on";
   var BRIGHT_KEY = "vb_brightness";
   var REFRESH_MS = 120000;
-  var DASH_URL = "./dashboard.html";
+  var DASH_URL = "./dashboard";
 
   // ---------- Helpers ----------
   function relTime(iso) {

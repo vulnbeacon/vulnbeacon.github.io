@@ -2,7 +2,7 @@
   "name": "VulnBeacon — Live CVE Dashboard",
   "short_name": "VulnBeacon",
   "description": "Live CVE and exploited vulnerability intelligence dashboard with phone alerts.",
-  "start_url": "./dashboard.html",
+  "start_url": "./dashboard",
   "scope": "./",
   "display": "standalone",
   "background_color": "#060a13",

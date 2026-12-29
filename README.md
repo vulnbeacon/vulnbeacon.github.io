@@ -8,7 +8,7 @@ Live vulnerability intelligence for teams that need to act on exploited and crit
 
 | Page | Purpose |
 | --- | --- |
-| `index.html` | Product landing page with a live threat snapshot |
+| `home.html` | Product landing page with a live threat snapshot |
 | `dashboard.html` | Live prioritized CVE dashboard with search, filters, sort, CSV export and browser alerts |
 | `methodology.html` | Scope, data sources, P1/P2/P3 rules, deduplication, suggested workflow and limitations |
 | `docs.html` | Usage guide, alert setup, JSON feed schema, automation and self-hosting steps |

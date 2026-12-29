@@ -22,7 +22,7 @@
 <div class="shell">
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="index.html" aria-label="VulnBeacon home">
+    <a class="brand" href="home" aria-label="VulnBeacon home">
       <span class="brand-logo"><img src="icon.svg" alt="" /></span>
       <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
     </a>
@@ -30,15 +30,15 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <nav class="site-nav" id="siteNav" aria-label="Main">
-      <a href="index.html" aria-current="page">Home</a>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="blog.html">Blog</a>
-      <a href="methodology.html">Methodology</a>
-      <a href="docs.html">Docs</a>
-      <a href="contact.html">Contact</a>
+      <a href="home" aria-current="page">Home</a>
+      <a href="dashboard">Dashboard</a>
+      <a href="blog">Blog</a>
+      <a href="methodology">Methodology</a>
+      <a href="docs">Docs</a>
+      <a href="contact">Contact</a>
     </nav>
     <div class="header-cta">
-      <a class="btn primary sm" href="dashboard.html">Open live dashboard</a>
+      <a class="btn primary sm" href="dashboard">Open live dashboard</a>
     </div>
   </div>
 </header>
@@ -54,7 +54,7 @@
       <div class="brief-grid" id="latestBriefs">
         <p class="brief-empty">Loading threat briefs…</p>
       </div>
-      <p style="margin:14px 0 0"><a class="btn sm" href="blog.html">View all threat briefs →</a></p>
+      <p style="margin:14px 0 0"><a class="btn sm" href="blog">View all threat briefs →</a></p>
     </div>
   </section>
 
@@ -65,10 +65,10 @@
         <h1>Know which vulnerabilities are <span class="grad">actually being exploited</span> — first.</h1>
         <p class="lead">VulnBeacon combines CISA KEV, NVD, GitHub Security Advisories and FIRST EPSS into one prioritized feed. P1 means exploited in the wild. P2 means critical. P3 means high risk. Everything else is filtered out.</p>
         <div class="hero-cta">
-          <a class="btn solid" href="dashboard.html">Open live dashboard</a>
-          <a class="btn" href="methodology.html">See the prioritization model</a>
+          <a class="btn solid" href="dashboard">Open live dashboard</a>
+          <a class="btn" href="methodology">See the prioritization model</a>
         </div>
-        <form class="cve-search" id="homeSearch" role="search" action="dashboard.html" method="get" autocomplete="off">
+        <form class="cve-search" id="homeSearch" role="search" action="dashboard" method="get" autocomplete="off">
           <div class="cve-search-field">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" id="homeSearchInput" name="q" placeholder="Search CVE or product…" aria-label="Search CVE" aria-autocomplete="list" aria-controls="homeSearchSuggest" aria-expanded="false" />
@@ -85,17 +85,17 @@
           <span class="live-pill"><i></i> LIVE</span>
         </div>
         <div class="mini-stats">
-          <a class="mini-stat" href="dashboard.html?level=1" title="View all P1 exploited vulnerabilities" style="--accent: var(--p1)">
+          <a class="mini-stat" href="dashboard?level=1" title="View all P1 exploited vulnerabilities" style="--accent: var(--p1)">
             <div class="k">P1 Exploited</div>
             <div class="v" id="snapP1">–</div>
             <div class="s">CISA KEV</div>
           </a>
-          <a class="mini-stat" href="dashboard.html?level=2" title="View all P2 critical vulnerabilities" style="--accent: var(--p2)">
+          <a class="mini-stat" href="dashboard?level=2" title="View all P2 critical vulnerabilities" style="--accent: var(--p2)">
             <div class="k">P2 Critical</div>
             <div class="v" id="snapP2">–</div>
             <div class="s">CVSS 9+ / EPSS 50%+</div>
           </a>
-          <a class="mini-stat" href="dashboard.html?level=3" title="View all P3 high risk vulnerabilities" style="--accent: var(--p3)">
+          <a class="mini-stat" href="dashboard?level=3" title="View all P3 high risk vulnerabilities" style="--accent: var(--p3)">
             <div class="k">P3 High risk</div>
             <div class="v" id="snapP3">–</div>
             <div class="s">CVSS 7.0–8.9</div>
@@ -106,7 +106,7 @@
         </div>
         <div class="panel-foot">
           <span id="snapUpdated">Waiting for feed…</span>
-          <a href="dashboard.html">View all alerts →</a>
+          <a href="dashboard">View all alerts →</a>
         </div>
       </aside>
     </div>
@@ -223,7 +223,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <a class="brand" href="index.html">
+      <a class="brand" href="home">
         <span class="brand-logo"><img src="icon.svg" alt="" /></span>
         <span class="brand-text"><span class="brand-name">VulnBeacon</span><span class="brand-tag">Vulnerability intelligence</span></span>
       </a>
@@ -232,15 +232,15 @@
     <div class="footer-cols">
       <div class="footer-col">
         <h4>Contact</h4>
-        <a href="contact.html">Contact</a>
+        <a href="contact">Contact</a>
         <a href="https://www.linkedin.com/in/suresh0mahto" target="_blank" rel="noopener noreferrer">LinkedIn · Suresh Mahto</a>
         <a href="https://t.me/+zHl-8EAw_MtlNTM9" target="_blank" rel="noopener noreferrer">Telegram alerts</a>
       </div>
       <div class="footer-col">
         <h4>Legal</h4>
-        <a href="terms.html">Terms</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="security.html">Security</a>
+        <a href="terms">Terms</a>
+        <a href="privacy">Privacy</a>
+        <a href="security">Security</a>
       </div>
     </div>
   </div>

@@ -92,7 +92,7 @@
     function pick(idx) {
       var a = items[idx];
       if (!a) return;
-      window.location.href = "dashboard.html?cve=" + encodeURIComponent(a.cve || a.id);
+      window.location.href = "dashboard?cve=" + encodeURIComponent(a.cve || a.id);
     }
     function updateActive(delta) {
       if (box.hidden || !items.length) return;
@@ -138,9 +138,9 @@
       loadAlerts().then(function (alerts) {
         var found = matchAlerts(alerts, q);
         if (found.length) {
-          window.location.href = "dashboard.html?cve=" + encodeURIComponent(found[0].cve || found[0].id);
+          window.location.href = "dashboard?cve=" + encodeURIComponent(found[0].cve || found[0].id);
         } else {
-          window.location.href = "dashboard.html?q=" + encodeURIComponent(q);
+          window.location.href = "dashboard?q=" + encodeURIComponent(q);
         }
       });
     });
