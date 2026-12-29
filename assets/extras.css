@@ -1,4 +1,4 @@
-/* VulnBeacon extras: clickable priority tiles and threat briefs */
+/* VulnBeacon extras: clickable priority tiles and blog posts */
 
 /* Latest posts at the top of the homepage */
 .section.briefs-top { padding: 30px 0 4px; }
@@ -27,6 +27,7 @@ a.stat .go { display: block; margin-top: 6px; font-size: 11px; font-weight: 700;
 .brief-card h3 { font-size: 17px; margin: 0; }
 .brief-card p { font-size: 13.5px; color: var(--muted); margin: 0; }
 .brief-card .more { margin-top: auto; font-size: 12.5px; color: var(--brand); font-weight: 700; }
+.post-card[hidden] { display: none; }
 .brief-list { display: grid; gap: 18px; }
 .brief-post {
   background: linear-gradient(180deg, rgba(17, 29, 51, 0.85), rgba(13, 22, 40, 0.9));
@@ -82,10 +83,24 @@ a.stat .go { display: block; margin-top: 6px; font-size: 11px; font-weight: 700;
 .cve-chip:hover { background: rgba(56, 189, 248, 0.18); text-decoration: none; }
 .blog-filters { margin: 0 0 18px; }
 
+/* Single post page */
+.post-view { padding: 26px 0 48px; }
+.post-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.post-view .brief-post { padding: 26px; }
+.post-title { font-size: clamp(22px, 3vw, 28px); line-height: 1.28; letter-spacing: -0.01em; }
+.brief-post .lead-para { font-size: 15.5px; color: #c7d3e8; line-height: 1.7; margin-bottom: 12px; }
+.cve-ref {
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.02); margin-bottom: 12px;
+}
+.cve-ref h3 { margin: 10px 0 6px; }
+.cve-ref .callout { font-size: 13px; }
+
 @media (max-width: 860px) {
   .brief-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
   .brief-stats { grid-template-columns: repeat(2, 1fr); }
   .brief-post { padding: 18px; }
+  .post-view .brief-post { padding: 18px; }
 }
