@@ -11,8 +11,7 @@ Live vulnerability intelligence for teams that need to act on exploited and crit
 | `index.html` | Product landing page with a live threat snapshot |
 | `dashboard.html` | Live prioritized CVE dashboard with search, filters, sort, CSV export and browser alerts |
 | `methodology.html` | Scope, data sources, P1/P2/P3 rules, deduplication, suggested workflow and limitations |
-| `docs.html` | Usage guide, alert setup, JSON feed schema, automation and white-label steps |
-| `pricing.html` | Open, Branded and Custom plans |
+| `docs.html` | Usage guide, alert setup, JSON feed schema, automation and self-hosting steps |
 | `contact.html` | Contact Suresh Mahto on LinkedIn and Telegram |
 | `status.html` | Live data health, freshness and source counts |
 | `privacy.html`, `terms.html`, `security.html` | Legal and trust pages |
@@ -59,13 +58,13 @@ python3 -m http.server 3000 --bind 0.0.0.0
 # open http://localhost:3000/
 ```
 
-## Deploy your own branded copy
+## Self-hosting
 
 1. Create a public repository (GitHub Pages on the free plan requires public repos) and copy all site files.
 2. Enable Pages from the `main` branch, root folder, with HTTPS.
 3. Allow workflow write access under Settings → Actions → General → Workflow permissions.
 4. Run the data workflow once from the Actions tab.
-5. Rebrand text, `icon.svg`, colours in `assets/site.css` and contact links in the HTML pages. For a root URL like `name.github.io`, name the repository `name.github.io`.
+5. Customize the text, `icon.svg`, colours in `assets/site.css` and contact links in the HTML pages. For a root URL like `name.github.io`, name the repository `name.github.io`.
 
 ## Contact
 
