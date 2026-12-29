@@ -29,7 +29,6 @@
       <a href="dashboard.html">Dashboard</a>
       <a href="methodology.html">Methodology</a>
       <a href="docs.html" aria-current="page">Docs</a>
-      <a href="pricing.html">Pricing</a>
       <a href="contact.html">Contact</a>
     </nav>
     <div class="header-cta">
@@ -42,7 +41,7 @@
   <div class="wrap page-head">
     <span class="eyebrow">Documentation</span>
     <h1>Docs</h1>
-    <p class="lead">Everything you need to use VulnBeacon, set up alerts, consume the data feed, or deploy your own branded copy.</p>
+    <p class="lead">Everything you need to use VulnBeacon, set up alerts, consume the data feed, or run your own copy.</p>
     <div class="toc" aria-label="On this page">
       <a href="#start">Quick start</a>
       <a href="#dashboard">Using the dashboard</a>
@@ -171,17 +170,15 @@
       </table>
     </div>
 
-    <h2 id="self-host">Self-hosting and white-label</h2>
+    <h2 id="self-host">Self-hosting</h2>
     <ol>
       <li>Create a public repository (or a private repository with GitHub Pro/Team) and copy the site files: all HTML pages, <code>assets/</code>, <code>scripts/</code>, <code>data/</code>, <code>.github/workflows/</code>, <code>sw.js</code>, <code>manifest.webmanifest</code> and <code>icon.svg</code>.</li>
       <li>In the repository settings, open <b>Pages</b> and publish from the <code>main</code> branch, root folder.</li>
       <li>In <b>Settings → Actions → General</b>, allow the workflow to read and write repository contents so it can commit <code>data/alerts.json</code>.</li>
       <li>Run the workflow once from the Actions tab. After it finishes, open your Pages URL.</li>
-      <li>To brand the site, edit the text, logo (<code>icon.svg</code>), colours (top of <code>assets/site.css</code>) and the contact links in the HTML pages. To rename the product, replace "VulnBeacon" in the pages and <code>manifest.webmanifest</code>.</li>
+      <li>To customize the site, edit the text, logo (<code>icon.svg</code>), colours (top of <code>assets/site.css</code>) and the contact links in the HTML pages. To rename the product, replace "VulnBeacon" in the pages and <code>manifest.webmanifest</code>.</li>
       <li>For a short root URL such as <code>name.github.io</code>, name the repository <code>name.github.io</code>. For your own domain, add it in the Pages settings and configure DNS.</li>
     </ol>
-    <div class="callout"><b>Need it done for you?</b> Branding, custom domain, extra pages and custom integrations are available as paid work. See <a href="pricing.html">Pricing</a> or <a href="contact.html">contact Suresh</a>.</div>
-
     <h2 id="faq">FAQ</h2>
     <h3>Why does a KEV alert show no CVSS score?</h3>
     <p>KEV records do not include a CVSS score. VulnBeacon shows CVSS only when the source provides one, so you never see a made-up number. EPSS is added for KEV CVEs when available, and the "Actively exploited" status is the primary signal.</p>
@@ -191,8 +188,6 @@
     <p>Different CVEs can affect the same product. VulnBeacon removes duplicates of the same CVE, not separate vulnerabilities in the same product.</p>
     <h3>The dashboard shows a feed warning. Is the data wrong?</h3>
     <p>No. A warning means one upstream source did not respond during that build. The other sources were processed normally. Check the <a href="status.html">Status page</a> and the <code>errors</code> field in <code>data/alerts.json</code> for details.</p>
-    <h3>Can I use this for my clients?</h3>
-    <p>Yes. The public site can be shared with clients, and branded or custom deployments are available. See <a href="pricing.html">Pricing</a> for the plans and <a href="terms.html">Terms</a> for the conditions.</p>
     <h3>Where do I report a problem or request a feature?</h3>
     <p>Use the <a href="contact.html">contact page</a>. For security issues in the site itself, follow the <a href="security.html">security policy</a>.</p>
   </div>
@@ -212,7 +207,6 @@
         <h4>Product</h4>
         <a href="dashboard.html">Live dashboard</a>
         <a href="methodology.html">Methodology</a>
-        <a href="pricing.html">Pricing</a>
         <a href="status.html">Status</a>
       </div>
       <div class="footer-col">
