@@ -102,6 +102,19 @@
       </select>
     </div>
 
+    <div class="watch-panel">
+      <div class="watch-head">
+        <span class="watch-title">My watchlist</span>
+        <span class="small dim">Saved in this browser only. Add vendors, products or keywords (for example apache, cisco, openssl).</span>
+      </div>
+      <div class="watch-add">
+        <input type="text" id="watchInput" placeholder="Add vendor, product or keyword…" autocomplete="off" aria-label="Add watchlist keyword" />
+        <button class="btn sm primary" type="button" id="watchAddBtn">Add</button>
+        <button class="chip quick" type="button" id="watchOnlyBtn" aria-pressed="false" title="Show only alerts that match my watchlist">Watchlist only</button>
+      </div>
+      <div class="watch-chips" id="watchChips"></div>
+    </div>
+
     <div class="tool-row">
       <div class="tool-group" role="group" aria-label="Quick filters">
         <button class="chip quick" type="button" data-quick="kev" aria-pressed="false">In CISA KEV</button>
@@ -144,6 +157,7 @@
 
     <p class="small dim" style="margin-top:18px">
       Priority model: P1 = actively exploited in CISA KEV · P2 = critical (CVSS 9.0+ or EPSS ≥ 50%) · P3 = high risk (CVSS 7.0–8.9).
+      KEV means confirmed exploitation. EPSS estimates the chance that a CVE is exploited in the next 30 days. Your watchlist is stored only in this browser.
       Read the full <a href="methodology.html">methodology and limitations</a>. Data refreshes every 15 minutes via GitHub Actions; this page checks for updates every 2 minutes.
     </p>
   </div>
@@ -170,7 +184,6 @@
         <a href="terms.html">Terms</a>
         <a href="privacy.html">Privacy</a>
         <a href="security.html">Security</a>
-        <a href="privacy.html#cookies">Cookies</a>
       </div>
     </div>
   </div>

@@ -69,11 +69,18 @@
       <li><b>Priority chips</b> filter by All, P1, P2 or P3. The count in each chip shows how many alerts are in that priority.</li>
       <li><b>Source</b> filters by CISA KEV, NVD or GitHub Advisories.</li>
       <li><b>Quick filters</b> narrow to In CISA KEV, Ransomware use, CVSS ≥ 9.0 or EPSS ≥ 50%. Multiple quick filters combine with AND.</li>
+      <li><b>My watchlist</b> saves your own vendors, products or keywords (for example apache, cisco, openssl) in this browser. Matching alerts show a <b>Watch</b> tag. Select <b>Watchlist only</b> to show just those alerts.</li>
       <li><b>Sort</b> by priority (default), newest first, highest CVSS or highest EPSS.</li>
-      <li><b>Clear filters</b> resets all filters and the search box at once.</li>
+      <li><b>Clear filters</b> resets all filters, the watchlist-only switch and the search box at once.</li>
+    </ul>
+    <h3>KEV, CVSS and EPSS badges</h3>
+    <ul>
+      <li><b>Known Exploited · KEV</b> means the CVE is in the CISA Known Exploited Vulnerabilities catalog, so exploitation is confirmed.</li>
+      <li><b>CVSS</b> is the technical severity score from the source, 0 to 10.</li>
+      <li><b>EPSS</b> is the estimated chance (0–100%) that the CVE is exploited in the next 30 days. Select a card to see the EPSS bar and a short explanation. A low EPSS does not make a critical CVE safe to ignore.</li>
     </ul>
     <h3>Export to CSV</h3>
-    <p>Select <b>Export CSV</b> to download the alerts that match the current filters. The file includes priority, CVE, source, title, severity, CVSS, EPSS, KEV and ransomware flags, published date, affected products, remediation, references and summary. The export uses UTF-8 with a byte order mark so it opens correctly in Excel.</p>
+    <p>Select <b>Export CSV</b> to download the alerts that match the current filters. The file includes priority, CVE, source, title, severity, CVSS, EPSS, KEV and ransomware flags, published date, affected products, remediation, references, watchlist matches and summary. The export uses UTF-8 with a byte order mark so it opens correctly in Excel.</p>
     <h3>Deep links</h3>
     <ul>
       <li><code>dashboard.html?level=1</code> opens the dashboard with the P1 filter applied.</li>
@@ -214,7 +221,6 @@
         <a href="terms.html">Terms</a>
         <a href="privacy.html">Privacy</a>
         <a href="security.html">Security</a>
-        <a href="privacy.html#cookies">Cookies</a>
       </div>
     </div>
   </div>

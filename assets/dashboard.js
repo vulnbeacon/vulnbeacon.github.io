@@ -18,6 +18,8 @@
     quick: { kev: false, ransomware: false, cvss9: false, epss50: false },
     sort: "priority",
     query: "",
+    watch: [],
+    watchOnly: false,
     open: new Set(),
     loaded: false,
     notifyOn: false,
@@ -26,6 +28,7 @@
   };
 
   var KNOWN_KEY = "vb_known_alerts_v1";
+  var WATCH_KEY = "vb_watchlist_v1";
   var NOTIFY_KEY = "vb_notify_on";
   var BRIGHT_KEY = "vb_brightness";
   var REFRESH_MS = 120000;
@@ -68,6 +71,59 @@
   }
   function saveKnown(set) {
     try { localStorage.setItem(KNOWN_KEY, JSON.stringify(Array.from(set).slice(-3000))); } catch (_) {}
+  }
+
+  // ---------- Watchlist ----------
+  function loadWatch() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(WATCH_KEY) || "[]");
+      if (Array.isArray(arr)) {
+        state.watch = arr.map(function (t) { return String(t || "").trim().toLowerCase(); })
+          .filter(function (t) { return t.length >= 2; }).slice(0, 20);
+      }
+    } catch (_) { state.watch = []; }
+  }
+  function saveWatch() {
+    try { localStorage.setItem(WATCH_KEY, JSON.stringify(state.watch)); } catch (_) {}
+  }
+  function watchText(a) {
+    return [a.cve || "", a.id, a.title, a.source, a.severity || "",
+      (a.products || []).join(" "), a.summary || "", (a.reasons || []).join(" "),
+      a.kev ? "known exploited kev cisa" : "", a.ransomware ? "ransomware" : ""].join(" ").toLowerCase();
+  }
+  function watchHits(a) {
+    if (!state.watch.length) return [];
+    var hay = watchText(a);
+    return state.watch.filter(function (t) { return hay.indexOf(t) !== -1; });
+  }
+  function renderWatchChips() {
+    var box = $("watchChips");
+    if (!box) return;
+    if (!state.watch.length) { box.innerHTML = ""; return; }
+    box.innerHTML = state.watch.map(function (t) {
+      return '<span class="watch-chip">' + esc(t) +
+        '<button type="button" data-remove="' + esc(t) + '" aria-label="Remove ' + esc(t) + ' from watchlist" title="Remove">×</button></span>';
+    }).join("");
+  }
+  function addWatch(raw) {
+    var parts = String(raw || "").split(",");
+    var added = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var t = parts[i].trim().toLowerCase();
+      if (t.length < 2) continue;
+      if (state.watch.indexOf(t) !== -1) continue;
+      if (state.watch.length >= 20) { toast("Watchlist is full (20 terms). Remove one term first."); break; }
+      state.watch.push(t);
+      added++;
+    }
+    if (added) {
+      saveWatch();
+      renderWatchChips();
+      render();
+      toast(added === 1 ? "Added to watchlist: " + state.watch[state.watch.length - 1] : "Added " + added + " terms to watchlist.");
+    } else if (String(raw || "").trim()) {
+      toast("That term is already on your watchlist.");
+    }
   }
 
   // ---------- Notifications ----------
@@ -306,9 +362,9 @@
       if (qk.ransomware && !a.ransomware) return false;
       if (qk.cvss9 && !(a.score >= 9)) return false;
       if (qk.epss50 && !(a.epss >= 0.5)) return false;
+      if (state.watchOnly && state.watch.length && !watchHits(a).length) return false;
       if (q) {
-        var hay = [a.cve || "", a.id, a.title, a.source, (a.products || []).join(" "),
-          a.summary || "", (a.reasons || []).join(" ")].join(" ").toLowerCase();
+        var hay = watchText(a) + " " + (a.action || "");
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -329,13 +385,15 @@
     if (state.source !== "all") n++;
     if (state.query.trim()) n++;
     Object.keys(state.quick).forEach(function (k) { if (state.quick[k]) n++; });
+    if (state.watchOnly) n++;
     return n;
   }
 
   // ---------- Render ----------
   function render() {
     var items = filtered();
-    $("resultCount").textContent = "Showing " + items.length + " of " + state.alerts.length + " alerts";
+    $("resultCount").textContent = "Showing " + items.length + " of " + state.alerts.length + " alerts" +
+      (state.watchOnly && state.watch.length ? " · watchlist only" : "");
     var clearBtn = $("clearFilters");
     if (clearBtn) clearBtn.style.display = activeFilterCount() ? "inline-flex" : "none";
 
@@ -351,10 +409,13 @@
       var reasons = (a.reasons || []).filter(Boolean);
       var links = (a.links || []).filter(function (l) { return l && l.url; });
       var metrics = [];
-      if (a.score > 0) metrics.push('<span class="metric">CVSS <b>' + a.score.toFixed(1) + "</b></span>");
-      if (a.epss > 0) metrics.push('<span class="metric' + (a.epss >= 0.3 ? " hot" : "") + '">EPSS <b>' + (a.epss * 100).toFixed(1) + "%</b></span>");
-      if (a.kev) metrics.push('<span class="metric hot">In CISA KEV</span>');
+      var hits = watchHits(a);
+      var epssPct = (a.epss || 0) * 100;
+      if (a.score > 0) metrics.push('<span class="metric" title="CVSS base score: technical severity from 0 to 10">CVSS <b>' + a.score.toFixed(1) + "</b></span>");
+      if (a.epss > 0) metrics.push('<span class="metric' + (a.epss >= 0.3 ? " hot" : "") + '" title="EPSS: estimated chance of exploitation in the next 30 days">EPSS <b>' + epssPct.toFixed(1) + "%</b></span>");
+      if (a.kev) metrics.push('<span class="metric kev" title="Listed in the CISA Known Exploited Vulnerabilities catalog">⚑ Known Exploited · KEV</span>');
       if (a.ransomware) metrics.push('<span class="metric hot">Ransomware use</span>');
+      hits.slice(0, 2).forEach(function (t) { metrics.push('<span class="metric watch" title="Matches your watchlist">Watch: ' + esc(t) + "</span>"); });
       if (a.severity && a.severity !== "ACTIVELY EXPLOITED") {
         metrics.push('<span class="metric">' + esc(a.severity) + "</span>");
       }
@@ -362,7 +423,7 @@
       var otherReasons = reasons.filter(function (r) { return !/^CWE-/.test(r); });
 
       return '' +
-      '<article class="alert l' + a.level + (isOpen ? " open" : "") + '" data-id="' + esc(a.id) + '" id="alert-' + esc(a.id) + '">' +
+      '<article class="alert l' + a.level + (isOpen ? " open" : "") + (hits.length ? " watch-hit" : "") + '" data-id="' + esc(a.id) + '" id="alert-' + esc(a.id) + '">' +
         '<div class="alert-top">' +
           '<span class="pill ' + lv.cls + '">' + lv.icon + " " + esc(lv.label) + "</span>" +
           '<span class="cve-id">' + esc(a.cve || a.id) + "</span>" +
@@ -378,6 +439,10 @@
             '<span class="dim small">Published ' + esc(a.published ? new Date(a.published).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "date unavailable") + " · Source " + esc(a.source) + "</span>" +
             '<button class="btn sm ghost" type="button" data-copy="' + esc(a.cve || a.id) + '">Copy CVE ID</button>' +
           "</div>" +
+          (a.epss > 0
+            ? '<h4>Exploit prediction (EPSS)</h4><div class="epss-wrap"><div class="epss-bar"><span style="width:' + Math.min(100, Math.max(2, epssPct)).toFixed(1) + '%"></span></div><span class="epss-val">' + epssPct.toFixed(1) + '%</span></div><p class="small dim" style="margin:0 0 12px">Estimated chance that this CVE is exploited in the next 30 days (FIRST EPSS). ' +
+              (a.epss >= 0.5 ? "High chance — act early." : a.epss >= 0.3 ? "Elevated chance — review soon." : "Low forecast — still review if it is critical or in CISA KEV.") + "</p>"
+            : "") +
           (otherReasons.length ? "<h4>Risk signals</h4><div class=\"tags\">" + otherReasons.map(function (r) { return '<span class="tag">' + esc(r) + "</span>"; }).join("") + "</div>" : "") +
           (cweReasons.length ? '<h4>Weakness class</h4><div class="tags">' + cweReasons.map(function (r) { return '<span class="tag">' + esc(r) + "</span>"; }).join("") + "</div>" : "") +
           (a.summary ? "<h4>Summary</h4><p>" + esc(a.summary) + "</p>" : "") +
@@ -400,7 +465,7 @@
   function exportCsv() {
     var items = filtered();
     if (!items.length) { toast("No alerts to export for the current filters."); return; }
-    var head = ["Priority", "CVE", "Source", "Title", "Severity", "CVSS", "EPSS", "In CISA KEV", "Ransomware", "Published", "Affected products", "Remediation", "References", "Summary"];
+    var head = ["Priority", "CVE", "Source", "Title", "Severity", "CVSS", "EPSS", "In CISA KEV", "Ransomware", "Published", "Affected products", "Remediation", "References", "Watchlist match", "Summary"];
     var rows = items.map(function (a) {
       var p = a.level === 1 ? "P1 Exploited" : a.level === 2 ? "P2 Critical" : "P3 High";
       return [
@@ -408,7 +473,7 @@
         a.score > 0 ? a.score.toFixed(1) : "", a.epss > 0 ? a.epss.toFixed(4) : "",
         a.kev ? "Yes" : "No", a.ransomware ? "Yes" : "No", a.published || "",
         (a.products || []).join("; "), a.action || "",
-        (a.links || []).map(function (l) { return l.url; }).join(" ; "), a.summary || ""
+        (a.links || []).map(function (l) { return l.url; }).join(" ; "), watchHits(a).join("; "), a.summary || ""
       ].map(csvCell).join(",");
     });
     var csv = "\uFEFF" + head.map(csvCell).join(",") + "\r\n" + rows.join("\r\n");
@@ -485,6 +550,9 @@
       state.source = "all";
       state.query = "";
       state.quick = { kev: false, ransomware: false, cvss9: false, epss50: false };
+      state.watchOnly = false;
+      var wob = $("watchOnlyBtn");
+      if (wob) { wob.classList.remove("active"); wob.setAttribute("aria-pressed", "false"); }
       $("searchInput").value = "";
       $("sourceSelect").value = "all";
       $("levelChips").querySelectorAll(".chip").forEach(function (c) {
@@ -497,6 +565,39 @@
       render();
     });
   }
+
+  $("watchAddBtn").addEventListener("click", function () {
+    var input = $("watchInput");
+    addWatch(input.value);
+    input.value = "";
+    input.focus();
+  });
+  $("watchInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      $("watchAddBtn").click();
+    }
+  });
+  $("watchChips").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-remove]");
+    if (!btn) return;
+    var term = btn.getAttribute("data-remove");
+    state.watch = state.watch.filter(function (t) { return t !== term; });
+    saveWatch();
+    renderWatchChips();
+    render();
+    toast("Removed from watchlist: " + term);
+  });
+  $("watchOnlyBtn").addEventListener("click", function () {
+    if (!state.watch.length) {
+      toast("Add a watchlist term first (for example apache or cisco).");
+      return;
+    }
+    state.watchOnly = !state.watchOnly;
+    this.classList.toggle("active", state.watchOnly);
+    this.setAttribute("aria-pressed", state.watchOnly ? "true" : "false");
+    render();
+  });
 
   $("notifyBtn").addEventListener("click", function () {
     if (state.notifyOn) disableNotify(); else enableNotify();
@@ -562,6 +663,8 @@
   }
 
   // ---------- Boot ----------
+  loadWatch();
+  renderWatchChips();
   initNotify();
   initBrightness();
   load(false).then(applyDeepLink);
