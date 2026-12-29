@@ -129,7 +129,7 @@ p { margin: 0 0 12px; }
 .btn:active { transform: translateY(1px); }
 .btn svg { width: 15px; height: 15px; flex: none; }
 .btn.primary { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.14); color: #c8ecff; }
-.btn.primary:hover { background: rgba(56, 189, 248, 0.24); }
+.btn.primary:hover { background: rgba(56, 189, 248, 0.16); }
 .btn.solid { border-color: transparent; background: linear-gradient(135deg, #38bdf8, #6366f1); color: #05101d; font-weight: 750; }
 .btn.solid:hover { filter: brightness(1.08); }
 .btn.ghost { background: transparent; }
@@ -266,22 +266,6 @@ table.data td:first-child { color: var(--text); font-weight: 600; }
 .toc a { font-size: 12.5px; color: var(--muted); border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03); border-radius: 999px; padding: 6px 12px; text-decoration: none; }
 .toc a:hover { color: var(--text); border-color: var(--border-strong); }
 
-/* Pricing */
-.price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
-.price-card {
-  background: linear-gradient(180deg, rgba(17, 29, 51, 0.9), rgba(11, 19, 35, 0.92));
-  border: 1px solid var(--border); border-radius: 18px; padding: 24px;
-  display: flex; flex-direction: column; position: relative;
-}
-.price-card.featured { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2), 0 20px 50px rgba(0, 0, 0, 0.4); }
-.price-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #38bdf8, #6366f1); color: #05101d; font-size: 10.5px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
-.price-card h3 { font-size: 18px; }
-.price-tag { font-size: 30px; font-weight: 800; margin: 12px 0 2px; letter-spacing: -0.02em; }
-.price-tag span { font-size: 12.5px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
-.price-desc { font-size: 13px; color: var(--muted); min-height: 40px; margin-bottom: 14px; }
-.price-card .check-list { margin-bottom: 20px; flex: 1; }
-.price-card .btn { width: 100%; }
-
 /* Contact cards */
 .contact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .contact-card { display: flex; gap: 14px; align-items: flex-start; }
@@ -410,19 +394,6 @@ select:focus { border-color: rgba(56, 189, 248, 0.6); }
 .status-tile .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; }
 .status-tile .v { font-size: 22px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
 
-/* CTA band */
-.cta-band {
-  border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 20px;
-  background:
-    radial-gradient(500px 200px at 15% 0%, rgba(56, 189, 248, 0.16), transparent 70%),
-    radial-gradient(500px 200px at 90% 100%, rgba(99, 102, 241, 0.16), transparent 70%),
-    rgba(13, 22, 40, 0.9);
-  padding: 34px 30px; display: flex; align-items: center; gap: 20px; justify-content: space-between; flex-wrap: wrap;
-}
-.cta-band h2 { margin-bottom: 6px; }
-.cta-band p { margin: 0; color: var(--muted); font-size: 14px; max-width: 560px; }
-.cta-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
 /* Footer */
 .site-footer { margin-top: 48px; border-top: 1px solid var(--border); background: rgba(6, 10, 19, 0.9); position: relative; z-index: 1; }
 .footer-inner { max-width: var(--wrap); margin: 0 auto; padding: 40px 20px 26px; display: grid; grid-template-columns: 1.2fr 2fr; gap: 32px; }
@@ -451,7 +422,6 @@ select:focus { border-color: rgba(56, 189, 248, 0.6); }
 /* Responsive */
 @media (max-width: 1000px) {
   .hero-grid { grid-template-columns: 1fr; gap: 28px; }
-  .price-grid { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
   .grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
   .footer-inner { grid-template-columns: 1fr; gap: 26px; }
   .status-grid { grid-template-columns: repeat(2, 1fr); }
@@ -471,7 +441,6 @@ select:focus { border-color: rgba(56, 189, 248, 0.6); }
   .grid.cols-3 { grid-template-columns: 1fr; }
   .level-row { grid-template-columns: 1fr; gap: 8px; }
   .contact-grid { grid-template-columns: 1fr; }
-  .cta-band { padding: 26px 20px; }
 }
 @media (max-width: 620px) {
   .wrap { padding: 0 16px; }
