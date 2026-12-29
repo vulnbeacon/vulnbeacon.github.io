@@ -12,7 +12,7 @@ Live vulnerability intelligence for teams that need to act on exploited and crit
 | `dashboard.html` | Live prioritized CVE dashboard with search, filters, sort, CSV export and browser alerts |
 | `methodology.html` | Scope, data sources, P1/P2/P3 rules, deduplication, suggested workflow and limitations |
 | `docs.html` | Usage guide, alert setup, JSON feed schema, automation and self-hosting steps |
-| `contact.html` | Contact Suresh Mahto on LinkedIn and Telegram |
+| `contact.html` | Report form (sends by email) and Telegram channel |
 | `status.html` | Live data health, freshness and source counts |
 | `privacy.html`, `terms.html`, `security.html` | Legal and trust pages |
 
@@ -70,7 +70,7 @@ python3 -m http.server 3000 --bind 0.0.0.0
 
 Built and maintained by **Suresh Mahto**.
 
-- LinkedIn: https://www.linkedin.com/in/suresh0mahto
+- Report form: https://vulnbeacon.github.io/contact (sends to suresh.vm@zohomail.in through Web3Forms; set the `access_key` in `contact.html`)
 - Telegram alerts: https://t.me/+zHl-8EAw_MtlNTM9
 
 Vulnerability data comes from public sources (CISA KEV, NVD, GitHub Advisories, FIRST EPSS) and is provided as an informational aid. VulnBeacon is not affiliated with CISA, NIST, GitHub or FIRST.
